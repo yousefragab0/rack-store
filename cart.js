@@ -1,0 +1,77 @@
+// ===== Store settings: change these =====
+const WHATSAPP_NUMBER = "201283019346";   // international format, no + and no leading 0
+const INSTAGRAM = "https://www.instagram.com/vaerix.eg";
+const ANNOUNCEMENT = "Shipping across Egypt · Cash on delivery";
+const CART_KEY = "vaerix_rack_cart";
+
+// ===== Cart logic (don't touch) =====
+function getCart() { try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch (e) { return []; } }
+function saveCart(c) { try { localStorage.setItem(CART_KEY, JSON.stringify(c)); } catch (e) {} updateBadge(); }
+function cartCount() { return getCart().reduce(function (s, i) { return s + i.qty; }, 0); }
+function colorIndex(p, name) {
+  const i = p.colors.findIndex(function (c) { return c.name === name; });
+  return i < 0 ? 0 : i;
+}
+function addToCart(id, size, qty, color) {
+  const p = products.find(function (x) { return x.id === id; });
+  if (!color) color = p.colors[0].name;
+  const c = getCart();
+  const f = c.find(function (i) { return i.id === id && i.size === size && i.color === color; });
+  if (f) f.qty += qty; else c.push({ id: id, size: size, color: color, qty: qty });
+  saveCart(c);
+}
+function cartTotal() {
+  return getCart().reduce(function (s, i) {
+    const p = products.find(function (x) { return x.id === i.id; });
+    return s + (p ? p.price * i.qty : 0);
+  }, 0);
+}
+function updateBadge() {
+  const n = cartCount();
+  const b = document.getElementById("cartBadge");
+  if (b) { b.textContent = n; b.style.display = n ? "flex" : "none"; }
+  const t = document.getElementById("cartTotal");
+  if (t) { t.textContent = n ? fmt(cartTotal()) : ""; t.style.display = n ? "inline" : "none"; }
+}
+function toast(msg) {
+  let t = document.getElementById("toast");
+  if (!t) { t = document.createElement("div"); t.id = "toast"; document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove("show"); }, 1800);
+}
+function fmt(n) { return "EGP " + n.toLocaleString("en-US"); }
+
+const ICON = {
+  bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
+  ig: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>',
+  wa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>'
+};
+
+function buildChrome(active) {
+  const nav = document.getElementById("nav");
+  if (nav) {
+    let links = '<a href="shop.html?c=all"' + ("all" === active ? ' class="on"' : '') + '>All</a>';
+    Object.keys(CATEGORIES).forEach(function (k) {
+      links += '<a href="shop.html?c=' + k + '"' + (k === active ? ' class="on"' : '') + '>' + CATEGORIES[k].title + '</a>';
+    });
+    let soc = "";
+    if (INSTAGRAM) soc += '<a href="' + INSTAGRAM + '" target="_blank" rel="noopener" aria-label="Instagram">' + ICON.ig + '</a>';
+    if (WHATSAPP_NUMBER) soc += '<a href="https://wa.me/' + WHATSAPP_NUMBER + '" target="_blank" rel="noopener" aria-label="WhatsApp">' + ICON.wa + '</a>';
+    nav.innerHTML = '<div class="brand"><a class="logo" href="index.html">VÆRIX</a><div class="soc">' + soc + '</div></div>' +
+      '<div class="links">' + links + '</div>' +
+      '<a class="cartlink" id="cartLink" href="cart.html" aria-label="Cart"><span id="cartTotal"></span><span class="ci">' + ICON.bag + '<span id="cartBadge"></span></span></a>';
+  }
+  const ann = document.getElementById("announce");
+  if (ann) {
+    let s = ANNOUNCEMENT;
+    ann.innerHTML = '<span>' + s + '</span>';
+  }
+  const foot = document.getElementById("footer");
+  if (foot) {
+    let h = "";
+    if (INSTAGRAM) h += '<a href="' + INSTAGRAM + '" target="_blank" rel="noopener" aria-label="Instagram">' + ICON.ig + '</a>';
+    if (WHATSAPP_NUMBER) h += '<a href="https://wa.me/' + WHATSAPP_NUMBER + '" target="_blank" rel="noopener" aria-label="WhatsApp">' + ICON.wa + '</a>';
+    foot.innerHTML = '<div class="logo">VÆRIX</div><div class="soc">' + h + '</div><div class="copy">© 2026 VÆRIX. All rights reserved.</div>';
+  }
+  updateBadge();
+}

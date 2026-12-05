@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cart | VÆRIX</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="announce"></div>
+<div id="nav"></div>
+<div class="wrap">
+  <h1>Your cart</h1>
+  <div class="cartwrap">
+    <aside class="cart-mq">
+      <div class="fq"><div class="fq-in" id="cqIn"><img id="cqBase" src="base.jpg" alt=""><img id="cqBot" alt=""><img id="cqTop" alt=""></div></div>
+      <div class="cq-note" id="cqNote">Your mannequin</div>
+    </aside>
+    <div id="content"></div>
+  </div>
+</div>
+<div id="footer"></div>
+<script src="products.js"></script>
+<script src="garments.js"></script>
+<script src="cart.js"></script>
+<script>
+  buildChrome("");
+  const content = document.getElementById("content");
+  // the mannequin wears what is in the cart (latest top + latest bottom that have a fitting photo)
+  function cutOf(c) { return c && c.look ? "w-" + c.look.replace(/^look-/, "").replace(/\.jpg$/, ".webp") : ""; }
+  function lay(id, src) { const im = document.getElementById(id); if (!src) { im.removeAttribute("src"); im.style.display = "none"; return; } if (im.getAttribute("src") !== src) im.src = src; im.style.display = "block"; }
+  function dressCart(cart) {
+    let top = null, bot = null;
+    cart.forEach(function (it) {
+      const p = products.find(function (x) { return x.id === it.id; }); if (!p) return;
+      const c = p.colors[colorIndex(p, it.color)]; if (!cutOf(c)) return;
+      if (p.type === "pants") bot = { p: p, c: c }; else top = { p: p, c: c };
+    });
+    lay("cqBot", bot ? cutOf(bot.c) : ""); lay("cqTop", top ? cutOf(top.c) : "");
+    const names = [top, bot].filter(Boolean).map(function (o) { return o.p.name + " · " + o.c.name; });
+    document.getElementById("cqNote").textContent = names.length ? "Wearing: " + names.join(" + ") : "Your mannequin";
+    let H = 175, W = 70;
+    try { H = +localStorage.getItem("vx_h") || 175; W = +localStorage.getItem("vx_w") || 70; } catch (e) {}
+    const sy = H / 175, bmi = W / Math.pow(H / 100, 2), wf = Math.max(0.78, Math.min(1.5, 1 + (bmi - 22.5) * 0.04)) * Math.pow(sy, 0.6);
+    document.getElementById("cqIn").style.transform = "scale(" + wf.toFixed(3) + "," + sy.toFixed(3) + ")";
+  }
+  function render() {
+    const cart = getCart().filter(function (i) { return products.some(function (p) { return p.id === i.id; }); });
+    content.innerHTML = "";
+    dressCart(cart);
+    if (!cart.length) {
+      content.innerHTML = '<div class="empty">Your cart is empty.<br><a class="btn" href="index.html">Start shopping</a></div>';
+      return;
+    }
+    let total = 0;
+    cart.forEach(function (it, idx) {
+      const p = products.find(function (x) { return x.id === it.id; });
+      total += p.price * it.qty;
+      const row = document.createElement("div"); row.className = "line";
+      const th = document.createElement("div"); th.className = "th"; th.appendChild(garmentNode(variant(p, colorIndex(p, it.color), "front"), { hanger: false }));
+      const mid = document.createElement("div");
+      mid.innerHTML = '<div class="nm"></div><div class="meta"></div><div class="qty"><button class="m" type="button">−</button><span></span><button class="pl" type="button">+</button></div><button class="rm" type="button">Remove</button>';
+      mid.querySelector(".nm").textContent = p.name;
+      mid.querySelector(".meta").textContent = (p.colors.length > 1 || it.color ? it.color + " · " : "") + "Size " + it.size + " · " + fmt(p.price);
+      mid.querySelector(".qty span").textContent = it.qty;
+      mid.querySelector(".m").onclick = function () { it.qty = Math.max(1, it.qty - 1); saveCart(cart); render(); };
+      mid.querySelector(".pl").onclick = function () { it.qty = Math.min(20, it.qty + 1); saveCart(cart); render(); };
+      mid.querySelector(".rm").onclick = function () { cart.splice(idx, 1); saveCart(cart); render(); };
+      const lp = document.createElement("div"); lp.className = "lp"; lp.textContent = fmt(p.price * it.qty);
+      row.appendChild(th); row.appendChild(mid); row.appendChild(lp);
+      content.appendChild(row);
+    });
+    const t = document.createElement("div"); t.className = "total";
+    t.innerHTML = "<span>Total</span><span>" + fmt(total) + "</span>";
+    content.appendChild(t);
+    const f = document.createElement("form"); f.className = "form"; f.noValidate = true;
+    f.innerHTML = '<input id="fn" placeholder="Full name" autocomplete="name"><input id="fp" placeholder="Phone (e.g. 01012345678)" inputmode="tel" autocomplete="tel"><textarea id="fa" rows="2" placeholder="Delivery address"></textarea><div class="err" id="err"></div><button class="btn" type="submit">Order via WhatsApp</button>';
+    f.onsubmit = function (e) {
+      e.preventDefault();
+      const n = f.fn.value.trim(), ph = f.fp.value.replace(/\s/g, ""), ad = f.fa.value.trim();
+      const err = f.querySelector("#err");
+      if (!n) { err.textContent = "Please enter your name."; return; }
+      if (!/^01[0125][0-9]{8}$/.test(ph)) { err.textContent = "Please enter a valid Egyptian phone number."; return; }
+      if (!ad) { err.textContent = "Please enter your delivery address."; return; }
+      err.textContent = "";
+      let m = "*New order - VAERIX*\n\n";
+      cart.forEach(function (it) {
+        const p = products.find(function (x) { return x.id === it.id; });
+        m += "- " + p.name + "\n  Color: " + (it.color || p.colors[0].name) + "\n  Size: " + it.size + "\n  Qty: " + it.qty + "\n  Price: EGP " + (p.price * it.qty) + "\n\n";
+      });
+      m += "*Total: EGP " + total + "*\n\nName: " + n + "\nPhone: " + ph + "\nAddress: " + ad;
+      window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(m), "_blank");
+    };
+    content.appendChild(f);
+  }
+  render();
+</script>
+</body>
+</html>

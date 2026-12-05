@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product | VÆRIX</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="announce"></div>
+<div id="nav"></div>
+<main class="pp">
+  <section class="fit">
+    <div class="fit-h"><div><h2>Fitting room</h2><p>Tap any piece below to wear it.</p></div><a class="fit-back" id="back" href="shop.html">← Back to rack</a></div>
+    <div class="fit-stage" id="stage">
+      <div class="fig" id="fig"><div class="fig-in" id="figIn">
+        <img class="man" id="manImg" src="base.jpg" alt="">
+        <img class="lay" id="lBot" alt="">
+        <img class="lay" id="lTop" alt="">
+      </div></div></div>
+      <div style="display:none">
+      </div>
+    </div>
+    <div class="wearing" id="wearing"></div>
+    <div class="fit-note" id="fitNote"></div>
+    <div class="body-set" id="bodySet">
+      <div class="bs-row"><label for="hRange">Height</label><input type="range" id="hRange" min="150" max="200" step="1" value="175"><output id="hOut">175 cm</output></div>
+      <div class="bs-row"><label for="wRange">Weight</label><input type="range" id="wRange" min="45" max="130" step="1" value="70"><output id="wOut">70 kg</output></div>
+    </div>
+    <div class="picks-h"><span>Your picks</span><span id="pickCount"></span></div>
+    <div class="picks" id="picks"></div>
+  </section>
+  <section class="info">
+    <div class="info-top">
+      <div>
+        <div class="crumb" id="crumb"></div>
+        <h1 id="pName"></h1>
+        <p class="psub">Free size exchange · Cash on delivery</p>
+      </div>
+      <div class="tk"><span class="str"></span><div class="card-t"><div class="brand-t">VÆRIX</div><div class="bar"></div><div class="pr"><small>EGP</small><b class="cp" id="pPrice"></b></div></div></div>
+    </div>
+    <p class="pdesc" id="pDesc"></p>
+    <div class="lbl" id="cLbl"></div>
+    <div class="pcolors" id="pColors"></div>
+    <div class="views" id="pViews" style="display:none"><button type="button" data-v="front" class="on">Front</button><button type="button" data-v="back">Back</button></div>
+    <div class="lbl">Size</div>
+    <div class="psizes" id="pSizes"></div>
+    <div class="sugg" id="sugg"></div>
+    <button class="add pp-add" id="pAdd" type="button">ADD TO CART</button>
+    <a class="pp-go" href="cart.html">View cart →</a>
+  </section>
+</main>
+<div id="footer"></div>
+<script src="products.js"></script>
+<script src="garments.js"></script>
+<script src="cart.js"></script>
+<script src="tex.js"></script>
+<script src="product.js"></script>
+</body>
+</html>
