@@ -36,8 +36,10 @@
       <div class="pov-views" id="povViews"><button type="button" data-v="front" class="on">Front</button><button type="button" data-v="back">Back</button></div>
       <div class="pov-lbl">Select size</div>
       <div class="pov-sizes" id="povSizes"></div>
-      <div class="fq-body pov-body"><div class="fq-row"><label for="hR">Height</label><input type="range" id="hR" min="150" max="200" step="1" value="175"><output id="hO">175 cm</output></div>
-      <div class="fq-row"><label for="wR">Weight</label><input type="range" id="wR" min="45" max="130" step="1" value="70"><output id="wO">70 kg</output></div></div>
+      <div class="fq-body pov-body">
+        <div class="fq-row"><label for="hR">Height</label><input type="number" id="hR" inputmode="numeric" min="150" max="200" step="1" value="175"><span>cm</span></div>
+        <div class="fq-row"><label for="wR">Weight</label><input type="number" id="wR" inputmode="numeric" min="45" max="130" step="1" value="70"><span>kg</span></div>
+      </div>
       <button class="pov-add" id="povAdd" type="button">Add to Cart</button>
       <div class="pov-note" id="povNote"></div>
     </div>

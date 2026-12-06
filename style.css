@@ -631,3 +631,14 @@ body.shop .stories { width: 100%; box-sizing: border-box; }
 @media (max-width: 900px) { .pov-sizes { grid-template-columns: repeat(4, 1fr); gap: 5px; } .pov-sizes button { height: 36px; font-size: 12px; } }
 .pov-body { margin-top: 14px; }
 .pov-body .fq-row { grid-template-columns: 50px 1fr 50px; }
+
+/* v27: numbers instead of sliders, mannequin below the rack on phones */
+.fq-row { grid-template-columns: 52px 84px 1fr; }
+.fq-row input[type="number"] { width: 84px; padding: 8px 8px; border: 1px solid #bbb; border-radius: 8px; font: inherit; font-size: 15px; background: #fff; color: #111; text-align: center; -moz-appearance: textfield; }
+.fq-row span { font-size: 12px; color: #777; }
+.pov-body .fq-row { grid-template-columns: 52px 84px 1fr; margin-top: 8px; }
+@media (max-width: 900px) {
+  .shopwrap .stage { order: 1; }
+  .fitside { order: 2; margin-top: 12px; margin-bottom: 24px; }
+  .fq-row input[type="number"] { font-size: 16px; }
+}

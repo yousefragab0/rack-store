@@ -237,13 +237,19 @@
     let H = 175, W = 70;
     try { H = +localStorage.getItem("vx_h") || 175; W = +localStorage.getItem("vx_w") || 70; } catch (e) {}
     const hr = g("hR"), wr = g("wR"); hr.value = H; wr.value = W;
-    const upd = function () {
-      g("hO").textContent = hr.value + " cm"; g("wO").textContent = wr.value + " kg";
-      try { localStorage.setItem("vx_h", hr.value); localStorage.setItem("vx_w", wr.value); } catch (e) {}
+    const apply = function (final) {
+      let h = parseInt(hr.value, 10), w = parseInt(wr.value, 10);
+      if (final) { h = Math.max(150, Math.min(200, h || 175)); w = Math.max(45, Math.min(130, w || 70)); hr.value = h; wr.value = w; }
+      if (!(h >= 150 && h <= 200 && w >= 45 && w <= 130)) return;       // wait until the typed number is valid
+      try { localStorage.setItem("vx_h", h); localStorage.setItem("vx_w", w); } catch (e) {}
       mqBody(); mqRender();
       if (typeof pov !== "undefined" && !pov.hidden) { psize = sugSize(entries[pi].p); added = false; povRender(); }
     };
-    hr.oninput = upd; wr.oninput = upd; g("hO").textContent = H + " cm"; g("wO").textContent = W + " kg";
+    [hr, wr].forEach(function (el) {
+      el.addEventListener("input", function () { apply(false); });
+      el.addEventListener("change", function () { apply(true); });
+      el.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { el.blur(); } });
+    });
   })();
   mqLoad(); mqBody(); mqRender();
 
