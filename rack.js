@@ -352,28 +352,34 @@
   });
 })();
 
-/* ===== mini cart (top right) ===== */
+/* ===== cart cards band (above the rack) ===== */
 (function () {
-  const box = document.createElement("a");
-  box.id = "miniCart"; box.href = "cart.html"; box.setAttribute("aria-label", "Cart");
-  document.body.appendChild(box);
-  function renderMini() {
+  const band = document.createElement("div");
+  band.id = "cartBand"; band.hidden = true;
+  const coll = document.querySelector(".coll");
+  coll.parentNode.insertBefore(band, coll);
+  function renderBand() {
     const cart = getCart();
-    box.innerHTML = "";
-    if (!cart.length) { box.style.display = "none"; return; }
-    box.style.display = "flex";
-    cart.slice(-4).reverse().forEach(function (it) {
+    band.innerHTML = "";
+    band.hidden = !cart.length;
+    cart.forEach(function (it) {
       const p = products.find(function (x) { return x.id === it.id; });
       if (!p) return;
-      const d = document.createElement("div"); d.className = "mc-i";
-      try { d.appendChild(garmentNode(variant(p, colorIndex(p, it.color), "front"), { hanger: false })); } catch (e) {}
-      const q = document.createElement("b"); q.textContent = it.qty; d.appendChild(q);
-      box.appendChild(d);
+      const d = document.createElement("div"); d.className = "cb-c";
+      const th = document.createElement("div"); th.className = "cb-th";
+      try { th.appendChild(garmentNode(variant(p, colorIndex(p, it.color), "front"), { hanger: false })); } catch (e) {}
+      const inf = document.createElement("div"); inf.className = "cb-in";
+      inf.innerHTML = '<b></b><small></small><div class="cb-q"><button type="button" class="cb-m">\u2212</button><span></span><button type="button" class="cb-p">+</button></div><button type="button" class="cb-r">Remove</button>';
+      inf.querySelector("b").textContent = p.name;
+      inf.querySelector("small").textContent = (it.color || "") + " \u00b7 " + it.size + " \u00b7 " + fmt(p.price * it.qty);
+      inf.querySelector("span").textContent = it.qty;
+      inf.querySelector(".cb-m").onclick = function () { it.qty = Math.max(1, it.qty - 1); saveCart(cart); };
+      inf.querySelector(".cb-p").onclick = function () { it.qty = Math.min(20, it.qty + 1); saveCart(cart); };
+      inf.querySelector(".cb-r").onclick = function () { saveCart(cart.filter(function (x) { return x !== it; })); };
+      d.appendChild(th); d.appendChild(inf); band.appendChild(d);
     });
-    if (cart.length > 4) { const m = document.createElement("span"); m.className = "mc-m"; m.textContent = "+" + (cart.length - 4); box.appendChild(m); }
-    const t = document.createElement("span"); t.className = "mc-t"; t.textContent = fmt(cartTotal()); box.appendChild(t);
   }
   const ub = updateBadge;
-  updateBadge = function () { ub(); renderMini(); };
-  renderMini();
+  updateBadge = function () { ub(); renderBand(); };
+  renderBand();
 })();
