@@ -23,18 +23,6 @@
   });
   document.getElementById("tabs").innerHTML = tabs;
 
-  // story circles (like the reference)
-  (function () {
-    const box = document.getElementById("stories"); if (!box) return;
-    entries.forEach(function (e) {
-      const p = e.p;
-      const a = document.createElement("a"); a.href = "#"; a.className = "st"; a.onclick = function (ev) { ev.preventDefault(); openPov(entries.indexOf(e)); };
-      const ring = document.createElement("span"); const im = document.createElement("img"); im.src = variant(p, e.c, "front").img; im.alt = "";
-      ring.appendChild(im); a.appendChild(ring);
-      const t = document.createElement("small"); t.textContent = "New arrivals"; a.appendChild(t);
-      box.appendChild(a);
-    });
-  })();
   const viewport = document.getElementById("viewport");
   const track = document.getElementById("track");
   const items = [];
@@ -255,7 +243,7 @@
 
 
   // ---- product view: opens inside the rack area (the mannequin stays beside it), like the reference ----
-  const pov = g("pov"), stageEl = document.querySelector(".stage"); let pi = 0, pview = "front", psize = "M", added = false;
+  const pov = g("pov"), showEl = g("showcase"); let pi = 0, pview = "front", psize = "M", added = false;
   function povRender() {
     const e = entries[pi], p = e.p, c = p.colors[e.c];
     g("povIdx").textContent = String(pi + 1) + " of " + entries.length;
@@ -279,10 +267,10 @@
   function openPov(i) {
     pi = (i + entries.length) % entries.length; pview = "front"; added = false;
     psize = sugSize(entries[pi].p); povRender();
-    pov.hidden = false; stageEl.classList.add("detail");
+    pov.hidden = false; showEl.classList.add("open"); try { showEl.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { window.scrollTo(0, 0); }
     dressRack(entries[pi].p, entries[pi].c);
   }
-  function closePov() { pov.hidden = true; stageEl.classList.remove("detail"); }
+  function closePov() { pov.hidden = true; showEl.classList.remove("open"); }
   g("povX").onclick = closePov;
   g("povPrev").onclick = function () { openPov(pi - 1); };
   g("povNext").onclick = function () { openPov(pi + 1); };
