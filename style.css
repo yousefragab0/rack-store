@@ -642,3 +642,11 @@ body.shop .stories { width: 100%; box-sizing: border-box; }
   .fitside { order: 2; margin-top: 12px; margin-bottom: 24px; }
   .fq-row input[type="number"] { font-size: 16px; }
 }
+
+/* v28: home page in the light shop style */
+body.home .sec { color: #111; }
+body.home .tile { background: #fff; border: 1px solid #e7e6ee; box-shadow: 0 8px 26px rgba(20,20,40,.08); }
+body.home .tile .cap { color: #111; }
+body.home .tile .cap span { color: #e0405c; }
+body.home .btn { background: #111; color: #fff; border: 0; border-radius: 999px; font-weight: 700; letter-spacing: .06em; }
+@media (max-width: 700px) { .it img { height: auto; max-height: 100%; max-width: 58vw; } }
