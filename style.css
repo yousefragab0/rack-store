@@ -664,3 +664,26 @@ body.home .btn { background: #111; color: #fff; border: 0; border-radius: 999px;
 .showcase .pov-art { height: 360px; min-height: 0; }
 @media (max-width: 900px) { .showcase .pov { padding: 16px 12px 4px; } .showcase .pov-art { height: 300px; } }
 .showcase{scroll-margin-top:90px}
+/* v31 mini cart */
+#miniCart{position:fixed;top:84px;right:10px;z-index:40;display:none;flex-direction:column;align-items:center;gap:6px;padding:8px;background:#fff;border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.14);text-decoration:none;color:#111}
+#miniCart .mc-i{position:relative;width:52px;height:52px;display:flex;align-items:center;justify-content:center}
+#miniCart .mc-i>*:not(b){max-width:100%;max-height:100%;width:100%;height:100%;position:relative}
+#miniCart .mc-i b{position:absolute;right:-4px;top:-4px;background:#111;color:#fff;font:700 10px/16px Inter,sans-serif;min-width:16px;height:16px;border-radius:8px;text-align:center}
+#miniCart .mc-m{font:600 11px Inter,sans-serif;color:#666}
+#miniCart .mc-t{font:700 11px Inter,sans-serif}
+@media(max-width:700px){#miniCart{top:76px;right:6px;padding:6px}#miniCart .mc-i{width:42px;height:42px}}
+/* v32 mannequin beside the opened product */
+.showcase .pov { max-width: 1120px; grid-template-columns: minmax(0, 1fr) 230px minmax(0, 320px); }
+.showcase .pov-card { grid-column: 3; }
+.pov-mq { grid-column: 2; grid-row: 1 / 3; align-self: center; }
+.showcase .pov .fitside { position: static; width: 100%; margin: 0; display: block; }
+.showcase .pov .fitside .fq { width: 100%; }
+.showcase .pov .fq-info { display: none; }
+@media (max-width: 900px) {
+  .showcase .pov { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 8px; }
+  .showcase .pov-art { grid-row: 1; grid-column: 1; height: 250px; }
+  .pov-mq { grid-column: 2; grid-row: 1; align-self: start; }
+  .showcase .pov-ctl { grid-row: 2; grid-column: 1 / -1; justify-content: center; margin: 8px 0; }
+  .showcase .pov-card { grid-row: 3; grid-column: 1 / -1; }
+}
+@media(max-width:900px){.pov-mq{margin-top:26px}}

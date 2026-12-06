@@ -264,13 +264,17 @@
     const ab = g("povAdd"); ab.textContent = added ? "Added to cart ✓" : "Add to Cart"; ab.classList.toggle("done", added);
     g("povNote").textContent = cutOf(c) ? "Shown on the mannequin" : "No fitting-room photo for this piece yet.";
   }
+  const fitEl = g("fitside"), fitHome = document.createComment("mq-home");
+  fitEl.parentNode.insertBefore(fitHome, fitEl);
   function openPov(i) {
     pi = (i + entries.length) % entries.length; pview = "front"; added = false;
     psize = sugSize(entries[pi].p); povRender();
-    pov.hidden = false; showEl.classList.add("open"); try { showEl.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { window.scrollTo(0, 0); }
+    pov.hidden = false; showEl.classList.add("open");
+    let slot = g("povMq"); if (!slot) { slot = document.createElement("div"); slot.id = "povMq"; slot.className = "pov-mq"; pov.appendChild(slot); }
+    slot.appendChild(fitEl); try { showEl.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { window.scrollTo(0, 0); }
     dressRack(entries[pi].p, entries[pi].c);
   }
-  function closePov() { pov.hidden = true; showEl.classList.remove("open"); }
+  function closePov() { if (fitHome.parentNode) fitHome.parentNode.insertBefore(fitEl, fitHome.nextSibling); pov.hidden = true; showEl.classList.remove("open"); }
   g("povX").onclick = closePov;
   g("povPrev").onclick = function () { openPov(pi - 1); };
   g("povNext").onclick = function () { openPov(pi + 1); };
@@ -346,4 +350,30 @@
     if (card.contains(e.target) || e.target.closest(".item")) return;
     closeCard();
   });
+})();
+
+/* ===== mini cart (top right) ===== */
+(function () {
+  const box = document.createElement("a");
+  box.id = "miniCart"; box.href = "cart.html"; box.setAttribute("aria-label", "Cart");
+  document.body.appendChild(box);
+  function renderMini() {
+    const cart = getCart();
+    box.innerHTML = "";
+    if (!cart.length) { box.style.display = "none"; return; }
+    box.style.display = "flex";
+    cart.slice(-4).reverse().forEach(function (it) {
+      const p = products.find(function (x) { return x.id === it.id; });
+      if (!p) return;
+      const d = document.createElement("div"); d.className = "mc-i";
+      try { d.appendChild(garmentNode(variant(p, colorIndex(p, it.color), "front"), { hanger: false })); } catch (e) {}
+      const q = document.createElement("b"); q.textContent = it.qty; d.appendChild(q);
+      box.appendChild(d);
+    });
+    if (cart.length > 4) { const m = document.createElement("span"); m.className = "mc-m"; m.textContent = "+" + (cart.length - 4); box.appendChild(m); }
+    const t = document.createElement("span"); t.className = "mc-t"; t.textContent = fmt(cartTotal()); box.appendChild(t);
+  }
+  const ub = updateBadge;
+  updateBadge = function () { ub(); renderMini(); };
+  renderMini();
 })();
