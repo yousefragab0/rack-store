@@ -118,10 +118,15 @@
   })();
   const tiles = document.getElementById("tiles");
   Object.keys(CATEGORIES).forEach(function (k) {
-    const first = products.find(function (p) { return p.cat === k; });
+    // which piece (and colour) represents each section
+    const PICK = { hoodies: [13, 1], tshirts: [35, 0], pants: [31, 0] };
+    const pk = PICK[k] || [0, 0];
+    const first = products.find(function (p) { return p.id === pk[0]; }) || products.find(function (p) { return p.cat === k; });
     const a = document.createElement("a");
     a.className = "tile"; a.href = "shop.html?c=" + k;
-    a.appendChild(garmentNode(variant(first, 0, "front")));
+    const tw = document.createElement("div"); tw.className = "item tw"; tw.dataset.type = first.type;   // same hanger as on the rack
+    tw.appendChild(garmentNode(variant(first, pk[1] || 0, "front"), { rack: true }));
+    a.appendChild(tw);
     const cap = document.createElement("div");
     cap.className = "cap"; cap.innerHTML = CATEGORIES[k].title + "<span>→</span>";
     a.appendChild(cap);

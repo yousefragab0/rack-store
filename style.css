@@ -650,3 +650,7 @@ body.home .tile .cap { color: #111; }
 body.home .tile .cap span { color: #e0405c; }
 body.home .btn { background: #111; color: #fff; border: 0; border-radius: 999px; font-weight: 700; letter-spacing: .06em; }
 @media (max-width: 700px) { .it img { height: auto; max-height: 100%; max-width: 58vw; } }
+/* v29: home tiles use the rack hangers */
+.tile .item.tw { position: relative !important; left: auto !important; top: auto !important; width: 210px; height: auto; margin: 8px auto 0; transform: none !important; opacity: 1; filter: none; pointer-events: none; }
+.tile .item.tw .art.rk { --ry: 0deg; margin-left: 0; width: 210px; padding-top: 273px; transform: none; animation: sway 4s ease-in-out infinite; transform-origin: 50% 8%; }
+@media (max-width: 700px) { .tile .item.tw, .tile .item.tw .art.rk { width: 170px; } .tile .item.tw .art.rk { padding-top: 221px; } }
