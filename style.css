@@ -706,3 +706,11 @@ body.home .btn { background: #111; color: #fff; border: 0; border-radius: 999px;
 .line .qty button{width:30px;height:30px;border:1px solid #888;border-radius:8px;background:#fff;color:#111;font-size:18px;line-height:1;cursor:pointer}
 .line .qty{display:flex;align-items:center;gap:10px}
 .line .qty span{color:inherit}
+/* v34 mobile: one card = full width, two = side by side */
+@media(max-width:700px){
+#cartBand{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:6px 12px 14px}
+#cartBand[hidden]{display:none}
+.cb-c{width:auto;min-width:0}
+.cb-c:only-child,.cb-c:last-child:nth-child(odd){grid-column:1/-1}
+}
+#cartBand{width:100%;box-sizing:border-box}
