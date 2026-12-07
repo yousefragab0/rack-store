@@ -78,8 +78,14 @@ function buildChrome(active) {
 
 // full mannequin photos (top + jeans), shown as they are
 const MQ_FULL = ["ls-black","ls-raglan","arch-burgundy","arch-navy","arch-brown","arch-black","sky","zip-black","zip-grey","polo","ny-blue","ny-maroon","zip2-grey","zip2-navy","zip-zebra","zip-leopard"];
-function fullOf(c) {
+function fullOf(c, bc) {
+  // c = the top's colour, bc = the pants colour (none = jeans photo, brown boxer pants = brown photo)
   if (!c || !c.look) return "";
   const b = c.look.replace(/^look-/, "").replace(/\.jpg$/, "");
-  return MQ_FULL.indexOf(b) >= 0 ? "mq-" + b + ".webp" : "";
+  if (MQ_FULL.indexOf(b) < 0) return "";
+  if (!bc) return "mq-" + b + ".webp";
+  const pb = bc.look ? bc.look.replace(/^look-/, "").replace(/\.jpg$/, "") : "";
+  if (pb === "jeans") return "mq-" + b + ".webp";
+  if (pb === "boxer-brown") return "mqb-" + b + ".webp";
+  return "";
 }
