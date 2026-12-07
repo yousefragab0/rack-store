@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="style.css">
 <style>
 body.uzhome { background: #fff; }
-.uz { position: relative; height: 320vh; }
+.uz { position: relative; height: 185vh; }
 .uz-st { position: sticky; top: 0; height: 100vh; overflow: hidden; background: #fff; }
 .uz-title { position: absolute; left: 0; right: 0; top: 11vh; text-align: center; font-family: Anton, Impact, sans-serif; font-size: clamp(44px, 12vw, 150px); line-height: .95; letter-spacing: .02em; color: #111; pointer-events: none; z-index: 0; }
 .uz-title small { display: block; font-family: "Segoe UI", Helvetica, Arial, sans-serif; font-size: 12px; letter-spacing: .3em; font-weight: 600; margin-top: 10px; color: #666; }
@@ -56,9 +56,11 @@ body.uzhome { background: #fff; }
   function ease(x) { return x * x * (3 - 2 * x); }
   function clamp(x) { return Math.max(0, Math.min(1, x)); }
   let going = false, total = 1, HW = 1, HL = 0, HT = 0, uzTop = 0;
-  function measure() { total = uz.offsetHeight - innerHeight; HW = H.offsetWidth; HL = H.offsetLeft; HT = H.offsetTop; uzTop = uz.offsetTop; }
+  function measure() { total = Math.min(uz.offsetHeight - innerHeight, document.documentElement.scrollHeight - innerHeight - uz.offsetTop); HW = H.offsetWidth; HL = H.offsetLeft; HT = H.offsetTop; uzTop = uz.offsetTop; }
   function update() {
-    const t = clamp((scrollY - uzTop) / total);
+    const maxS = document.documentElement.scrollHeight - innerHeight;
+    const tot = Math.min(total, maxS - uzTop);
+    const t = clamp((scrollY - uzTop) / tot);
     const p = clamp(t / OPEN_END);                       // the slider travels from the start of the zipper to its end
     const q = ease(clamp((t - OPEN_END) / (1 - OPEN_END)));  // then the hoodie finishes opening and lets go
     const s = HW / IW;                        // picture px -> screen px
@@ -66,15 +68,16 @@ body.uzhome { background: #fff; }
     const syP = sy / IH * 100, zxP = ZX / IW * 100;
     const ax = ZX * s, ay = sy * s;
     // the opening: a narrow V with its tip at the slider, widening up to the top (no swinging)
-    const gTop = 48 * ease(clamp(p * 1.5)) + q * 360;   // closed at the start              // half width at the top of the picture, picture px
-    const lx = (ZX - gTop) * s + (gTop < .2 ? 1 : 0), rx = (ZX + gTop) * s - (gTop < .2 ? 1 : 0);
+    // the zipper opens only from the collar down: the hood above stays whole
+    const gTop = 12 * ease(clamp(p * 1.5)) + q * 360;
+    const lx = (ZX - gTop) * s, rx = (ZX + gTop) * s, y0 = Y0 * s;
     pLow.style.display = "none";
-    pL.style.clipPath = "polygon(0 0," + lx + "px 0," + ax + "px " + ay + "px," + ax + "px 100%,0 100%)";
-    pR.style.clipPath = "polygon(" + rx + "px 0,100% 0,100% 100%," + ax + "px 100%," + ax + "px " + ay + "px)";
+    pL.style.clipPath = "polygon(0 0," + (ax + .6) + "px 0," + (ax + .6) + "px " + y0 + "px," + lx + "px " + y0 + "px," + ax + "px " + ay + "px," + ax + "px 100%,0 100%)";
+    pR.style.clipPath = "polygon(" + (ax - .6) + "px 0,100% 0,100% 100%," + ax + "px 100%," + ax + "px " + ay + "px," + rx + "px " + y0 + "px," + (ax - .6) + "px " + y0 + "px)";
     pL.style.transform = "translateX(" + (-q * 60) + "vw)"; pR.style.transform = "translateX(" + (q * 60) + "vw)";
     pL.style.opacity = pR.style.opacity = 1 - clamp((q - .5) / .5);
-    eL.setAttribute("x1", lx); eL.setAttribute("y1", 0); eL.setAttribute("x2", ax); eL.setAttribute("y2", ay);
-    eR.setAttribute("x1", rx); eR.setAttribute("y1", 0); eR.setAttribute("x2", ax); eR.setAttribute("y2", ay);
+    eL.setAttribute("x1", lx); eL.setAttribute("y1", y0); eL.setAttribute("x2", ax); eL.setAttribute("y2", ay);
+    eR.setAttribute("x1", rx); eR.setAttribute("y1", y0); eR.setAttribute("x2", ax); eR.setAttribute("y2", ay);
     eL.setAttribute("stroke-width", 3 * s); eR.setAttribute("stroke-width", 3 * s);
     eL.setAttribute("stroke-dasharray", 5 * s + " " + 4 * s); eR.setAttribute("stroke-dasharray", 5 * s + " " + 4 * s);
     eL.style.opacity = eR.style.opacity = t <= 0.001 ? 0 : 1 - clamp(q * 3);
@@ -87,8 +90,8 @@ body.uzhome { background: #fff; }
     // the shop shows only through the opening, then everywhere
     if (t <= 0.001) shop.style.clipPath = "polygon(0 0,0 0,0 0)";
     else if (q > 0) shop.style.clipPath = "none";
-    else shop.style.clipPath = "polygon(" + (HL + lx) + "px " + HT + "px," + (HL + ax) + "px " + (HT + ay) + "px," + (HL + rx) + "px " + HT + "px)";
-    if (t >= .995 && !going) { going = true; location.replace("shop.html?c=all"); }
+    else shop.style.clipPath = "polygon(" + (HL + lx) + "px " + (HT + y0) + "px," + (HL + ax) + "px " + (HT + ay) + "px," + (HL + rx) + "px " + (HT + y0) + "px)";
+    if ((t >= .97 || scrollY >= maxS - 2 && t > .8) && !going) { going = true; location.replace("shop.html?c=all"); }
   }
   let tk = false;
   function onS() { if (!tk) { tk = true; requestAnimationFrame(function () { tk = false; update(); }); } }
