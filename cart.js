@@ -87,5 +87,6 @@ function fullOf(c, bc) {
   const pb = bc.look ? bc.look.replace(/^look-/, "").replace(/\.jpg$/, "") : "";
   if (pb === "jeans") return "mq-" + b + ".webp";
   if (pb === "boxer-brown") return "mqb-" + b + ".webp";
+  if (pb === "pants-navy") return "mqn-" + b + ".webp";
   return "";
 }
