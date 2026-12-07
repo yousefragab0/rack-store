@@ -52,7 +52,7 @@ body.uzhome { background: #fff; }
   const hint = document.getElementById("uzHint"), ttl = document.getElementById("uzTitle");
   // picture is 718 x 674: zipper x = 357, zipper start y = 262, zipper end y = 585
   const IW = 718, IH = 674, ZX = 357, Y0 = 262, Y1 = 585;
-  const OPEN_END = .72;
+  const OPEN_END = 1;
   function ease(x) { return x * x * (3 - 2 * x); }
   function clamp(x) { return Math.max(0, Math.min(1, x)); }
   let going = false, total = 1, HW = 1, HL = 0, HT = 0, uzTop = 0;
@@ -91,7 +91,7 @@ body.uzhome { background: #fff; }
     if (t <= 0.001) shop.style.clipPath = "polygon(0 0,0 0,0 0)";
     else if (q > 0) shop.style.clipPath = "none";
     else shop.style.clipPath = "polygon(" + (HL + lx) + "px " + (HT + y0) + "px," + (HL + ax) + "px " + (HT + ay) + "px," + (HL + rx) + "px " + (HT + y0) + "px)";
-    if ((t >= .97 || scrollY >= maxS - 2 && t > .8) && !going) { going = true; location.replace("shop.html?c=all"); }
+    if ((t >= .985 || scrollY >= maxS - 2 && t > .8) && !going) { going = true; location.replace("shop.html?c=all"); }
   }
   let tk = false;
   function onS() { if (!tk) { tk = true; requestAnimationFrame(function () { tk = false; update(); }); } }
