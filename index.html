@@ -17,7 +17,7 @@ body.uzhome { background: #fff; }
 .uz-shop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; z-index: 1; background: #f4f3f7; pointer-events: none; clip-path: polygon(0 0, 0 0, 0 0); will-change: clip-path; }
 .uz-h { position: absolute; left: 50%; top: 47%; z-index: 2; width: min(94vw, 72vh * 1.065); aspect-ratio: 718 / 674; margin-left: calc(min(94vw, 72vh * 1.065) / -2); margin-top: calc(min(94vw, 72vh * 1.065) / -2 * 0.9387); }
 .uz-h img.pc { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; pointer-events: none; will-change: transform, opacity, clip-path; backface-visibility: hidden; }
-.uz-sl { position: absolute; z-index: 5; pointer-events: none; -webkit-user-drag: none; user-select: none; will-change: top, opacity; }
+.uz-sl { position: absolute; z-index: 5; pointer-events: auto; touch-action: none; cursor: grab; padding: 14px; margin: -14px; box-sizing: content-box; -webkit-user-drag: none; user-select: none; will-change: top, opacity; }
 .uz-hint { position: absolute; left: 0; right: 0; bottom: 4vh; text-align: center; font-size: 12px; letter-spacing: .22em; font-weight: 700; color: #111; z-index: 4; pointer-events: none; }
 .uz-hint i { display: block; width: 2px; height: 30px; background: #111; margin: 10px auto 0; animation: uzd 1.4s ease-in-out infinite; transform-origin: top; }
 @keyframes uzd { 0%,100% { transform: scaleY(.3); opacity: .4; } 50% { transform: scaleY(1); opacity: 1; } }
@@ -93,6 +93,19 @@ body.uzhome { background: #fff; }
   let tk = false;
   function onS() { if (!tk) { tk = true; requestAnimationFrame(function () { tk = false; update(); }); } }
   addEventListener("scroll", onS, { passive: true }); addEventListener("load", function () { measure(); update(); }); addEventListener("resize", function () { measure(); onS(); });
+  // drag the slider: finger/mouse y -> scroll position (page itself never moves on its own)
+  var drag = false;
+  sl.addEventListener("pointerdown", function (e) { drag = true; try { sl.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); });
+  sl.addEventListener("pointermove", function (e) {
+    if (!drag) return;
+    var r = H.getBoundingClientRect(), k = r.width / IW;
+    var py = (e.clientY - r.top) / k;                       // finger y in picture px
+    var p = clamp((py - Y0) / (Y1 - Y0));
+    scrollTo(0, uzTop + p * OPEN_END * total);
+    e.preventDefault();
+  });
+  function endDrag() { drag = false; }
+  sl.addEventListener("pointerup", endDrag); sl.addEventListener("pointercancel", endDrag);
   measure(); update();
 </script>
 </body>
