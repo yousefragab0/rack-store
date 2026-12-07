@@ -745,3 +745,15 @@ body.shop .coll { letter-spacing: .2em; font-size: 11px; }
 .cart-mq { width: 340px; }
 .cart-mq .fq-in img { height: 94%; }
 @media (max-width: 800px) { .cart-mq { width: 88%; } }
+
+/* v39 cart page in the same warm off-white */
+body.cartpg { --bg: #f6f4ef; --tx: #111; --mut: #6d6a64; --line: #dcd8cf; --card: #fbfaf7; background: linear-gradient(180deg,#f6f4ef 0%,#ebe8e1 100%); color: #111; }
+html:has(body.cartpg) { background: #f6f4ef; }
+body.cartpg #nav { background: rgba(246,244,239,.92); border-bottom: 0; color: #111; }
+body.cartpg #nav a, body.cartpg #nav svg, body.cartpg #nav .cartlink { color: #111; }
+body.cartpg #nav .links a:hover { color: #000; }
+body.cartpg #nav .soc a { background: #e6e3da; color: #111; }
+body.cartpg .btn, body.cartpg button.btn { background: #111; color: #fff; }
+body.cartpg input, body.cartpg textarea { background: #fff; color: #111; border-color: #d4d0c6; }
+body.cartpg .cq-note { color: #6d6a64; }
+body.cartpg .btn[type=submit] { display: block; width: 100%; padding: 16px 20px; font-size: 14px; }
