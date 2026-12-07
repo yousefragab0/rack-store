@@ -757,3 +757,4 @@ body.cartpg .btn, body.cartpg button.btn { background: #111; color: #fff; }
 body.cartpg input, body.cartpg textarea { background: #fff; color: #111; border-color: #d4d0c6; }
 body.cartpg .cq-note { color: #6d6a64; }
 body.cartpg .btn[type=submit] { display: block; width: 100%; padding: 16px 20px; font-size: 14px; }
+body.cartpg .line.sel { border-color: #111; box-shadow: 0 0 0 1px #111; }

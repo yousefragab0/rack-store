@@ -29,12 +29,15 @@
   // the mannequin wears what is in the cart (latest top + latest bottom that have a fitting photo)
   function cutOf(c) { return c && c.look ? "w-" + c.look.replace(/^look-/, "").replace(/\.jpg$/, ".webp") : ""; }
   function lay(id, src) { const im = document.getElementById(id); if (!src) { im.removeAttribute("src"); im.style.display = "none"; return; } if (im.getAttribute("src") !== src) im.src = src; im.style.display = "block"; }
+  const pick = { top: "", bot: "" };   // what the person tapped to wear
   function dressCart(cart) {
     let top = null, bot = null;
     cart.forEach(function (it) {
       const p = products.find(function (x) { return x.id === it.id; }); if (!p) return;
       const c = p.colors[colorIndex(p, it.color)]; if (!cutOf(c)) return;
-      if (p.type === "pants") bot = { p: p, c: c }; else top = { p: p, c: c };
+      const slot = p.type === "pants" ? "bot" : "top", key = it.id + "|" + it.color;
+      const o = { p: p, c: c };
+      if (slot === "bot") { if (!bot || pick.bot === key || pick.bot === "" ) bot = o; } else { if (!top || pick.top === key || pick.top === "") top = o; }
     });
     lay("cqBot", bot ? cutOf(bot.c) : ""); lay("cqTop", top ? cutOf(top.c) : "");
     const names = [top, bot].filter(Boolean).map(function (o) { return o.p.name + " · " + o.c.name; });
@@ -67,6 +70,16 @@
       mid.querySelector(".pl").onclick = function () { it.qty = Math.min(20, it.qty + 1); saveCart(cart); render(); };
       mid.querySelector(".rm").onclick = function () { cart.splice(idx, 1); saveCart(cart); render(); };
       const lp = document.createElement("div"); lp.className = "lp"; lp.textContent = fmt(p.price * it.qty);
+      const slot = p.type === "pants" ? "bot" : "top", key = it.id + "|" + it.color;
+      row.style.cursor = "pointer";
+      if (pick[slot] === key) row.classList.add("sel");
+      row.onclick = function (e) {
+        if (e.target.closest("button")) return;
+        pick[slot] = key; dressCart(cart);
+        Array.prototype.forEach.call(content.querySelectorAll(".line"), function (r) { r.classList.remove("sel"); });
+        row.classList.add("sel");
+        if (innerWidth <= 800) { const m = document.querySelector(".cart-mq"); if (m) m.scrollIntoView({ behavior: "smooth", block: "center" }); }
+      };
       row.appendChild(th); row.appendChild(mid); row.appendChild(lp);
       content.appendChild(row);
     });
