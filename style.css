@@ -740,3 +740,8 @@ body.shop .coll { letter-spacing: .2em; font-size: 11px; }
 .pov-add { padding: 16px; }
 .pov-add.done { background: #2fa84f; }
 .cb-go { border-radius: 6px; font-size: 13px; letter-spacing: .18em; }
+
+/* v38 bigger mannequin on the cart page */
+.cart-mq { width: 340px; }
+.cart-mq .fq-in img { height: 94%; }
+@media (max-width: 800px) { .cart-mq { width: 88%; } }
