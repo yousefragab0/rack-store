@@ -14,10 +14,10 @@ body.uzhome { background: #fff; }
 .uz-st { position: sticky; top: 0; height: 100vh; overflow: hidden; background: #fff; }
 .uz-title { position: absolute; left: 0; right: 0; top: 11vh; text-align: center; font-family: Anton, Impact, sans-serif; font-size: clamp(44px, 12vw, 150px); line-height: .95; letter-spacing: .02em; color: #111; pointer-events: none; z-index: 0; }
 .uz-title small { display: block; font-family: "Segoe UI", Helvetica, Arial, sans-serif; font-size: 12px; letter-spacing: .3em; font-weight: 600; margin-top: 10px; color: #666; }
-.uz-shop { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; z-index: 1; background: #f4f3f7; pointer-events: none; clip-path: polygon(0 0, 0 0, 0 0); }
+.uz-shop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; z-index: 1; background: #f4f3f7; pointer-events: none; clip-path: polygon(0 0, 0 0, 0 0); will-change: clip-path; }
 .uz-h { position: absolute; left: 50%; top: 47%; z-index: 2; width: min(94vw, 72vh * 1.065); aspect-ratio: 718 / 674; margin-left: calc(min(94vw, 72vh * 1.065) / -2); margin-top: calc(min(94vw, 72vh * 1.065) / -2 * 0.9387); }
-.uz-h img.pc { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; pointer-events: none; will-change: transform, opacity, clip-path; filter: drop-shadow(0 14px 18px rgba(0,0,0,.22)); }
-.uz-sl { position: absolute; z-index: 5; touch-action: none; cursor: grab; -webkit-user-drag: none; user-select: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.45)); }
+.uz-h img.pc { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; pointer-events: none; will-change: transform, opacity, clip-path; backface-visibility: hidden; }
+.uz-sl { position: absolute; z-index: 5; touch-action: none; cursor: grab; -webkit-user-drag: none; user-select: none; will-change: top, opacity; }
 .uz-hint { position: absolute; left: 0; right: 0; bottom: 4vh; text-align: center; font-size: 12px; letter-spacing: .22em; font-weight: 700; color: #111; z-index: 4; pointer-events: none; }
 .uz-hint i { display: block; width: 2px; height: 30px; background: #111; margin: 10px auto 0; animation: uzd 1.4s ease-in-out infinite; transform-origin: top; }
 @keyframes uzd { 0%,100% { transform: scaleY(.3); opacity: .4; } 50% { transform: scaleY(1); opacity: 1; } }
@@ -29,7 +29,7 @@ body.uzhome { background: #fff; }
 <section class="uz" id="uz">
   <div class="uz-st">
     <div class="uz-title" id="uzTitle">VÆRIX<small>STREETWEAR · EGYPT</small></div>
-    <iframe class="uz-shop" id="uzShop" src="shop.html?c=all" tabindex="-1" aria-hidden="true"></iframe>
+    <img class="uz-shop" id="uzShop" alt="" draggable="false">
     <div class="uz-h" id="uzH" role="img" aria-label="Zip hoodie">
       <img class="pc" id="pLow" src="hero-big.webp" alt="" draggable="false">
       <img class="pc" id="pL" src="hero-big.webp" alt="" draggable="false">
@@ -45,6 +45,7 @@ body.uzhome { background: #fff; }
 <script src="cart.js"></script>
 <script>
   buildChrome("");
+  document.getElementById("uzShop").src = innerWidth > 900 ? "shop-preview-d.jpg" : "shop-preview-m.jpg";
   const uz = document.getElementById("uz"), H = document.getElementById("uzH");
   const pLow = document.getElementById("pLow"), pL = document.getElementById("pL"), pR = document.getElementById("pR");
   const eL = document.getElementById("eL"), eR = document.getElementById("eR"), sl = document.getElementById("uzSl"), shop = document.getElementById("uzShop");
@@ -54,13 +55,13 @@ body.uzhome { background: #fff; }
   const OPEN_END = .72;
   function ease(x) { return x * x * (3 - 2 * x); }
   function clamp(x) { return Math.max(0, Math.min(1, x)); }
-  let going = false;
+  let going = false, total = 1, HW = 1, HL = 0, HT = 0, uzTop = 0;
+  function measure() { total = uz.offsetHeight - innerHeight; HW = H.offsetWidth; HL = H.offsetLeft; HT = H.offsetTop; uzTop = uz.offsetTop; }
   function update() {
-    const total = uz.offsetHeight - innerHeight;
-    const t = clamp((-uz.getBoundingClientRect().top) / total);
+    const t = clamp((scrollY - uzTop) / total);
     const p = clamp(t / OPEN_END);                       // the slider travels from the start of the zipper to its end
     const q = ease(clamp((t - OPEN_END) / (1 - OPEN_END)));  // then the hoodie finishes opening and lets go
-    const s = H.offsetWidth / IW;                        // picture px -> screen px
+    const s = HW / IW;                        // picture px -> screen px
     const sy = Y0 + (Y1 - Y0) * p;                       // slider position, picture px
     const syP = sy / IH * 100, zxP = ZX / IW * 100;
     const ax = ZX * s, ay = sy * s;
@@ -86,22 +87,22 @@ body.uzhome { background: #fff; }
     // the shop shows only through the opening, then everywhere
     if (t <= 0.001) shop.style.clipPath = "polygon(0 0,0 0,0 0)";
     else if (q > 0) shop.style.clipPath = "none";
-    else shop.style.clipPath = "polygon(" + (H.offsetLeft + lx) + "px " + H.offsetTop + "px," + (H.offsetLeft + ax) + "px " + (H.offsetTop + ay) + "px," + (H.offsetLeft + rx) + "px " + H.offsetTop + "px)";
+    else shop.style.clipPath = "polygon(" + (HL + lx) + "px " + HT + "px," + (HL + ax) + "px " + (HT + ay) + "px," + (HL + rx) + "px " + HT + "px)";
     if (t >= .995 && !going) { going = true; location.replace("shop.html?c=all"); }
   }
   let tk = false;
   function onS() { if (!tk) { tk = true; requestAnimationFrame(function () { tk = false; update(); }); } }
-  addEventListener("scroll", onS, { passive: true }); addEventListener("resize", onS);
+  addEventListener("scroll", onS, { passive: true }); addEventListener("load", function () { measure(); update(); }); addEventListener("resize", function () { measure(); onS(); });
   // pull the slider with a finger or the mouse
   sl.addEventListener("pointerdown", function (e) {
     e.preventDefault(); sl.setPointerCapture(e.pointerId);
-    const total = uz.offsetHeight - innerHeight, y0 = e.clientY, s0 = scrollY;
-    const pxPerT = (Y1 - Y0) * (H.offsetWidth / IW) / OPEN_END;
+    const y0 = e.clientY, s0 = scrollY;
+    const pxPerT = (Y1 - Y0) * (HW / IW) / OPEN_END;
     function mv(ev) { window.scrollTo(0, s0 + (ev.clientY - y0) / pxPerT * total); }
     function up() { sl.removeEventListener("pointermove", mv); sl.removeEventListener("pointerup", up); sl.removeEventListener("pointercancel", up); }
     sl.addEventListener("pointermove", mv); sl.addEventListener("pointerup", up); sl.addEventListener("pointercancel", up);
   });
-  update();
+  measure(); update();
 </script>
 </body>
 </html>
