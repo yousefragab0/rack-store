@@ -9,15 +9,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
-body.uzhome { background: #fff; }
+body.uzhome { background: #f6f4ef; }
 .uz { position: relative; height: 250vh; }
-.uz-st { position: sticky; top: 0; height: 100vh; overflow: hidden; background: #fff; }
-.uz-title { position: absolute; left: 0; right: 0; top: 11vh; text-align: center; font-family: Anton, Impact, sans-serif; font-size: clamp(44px, 12vw, 150px); line-height: .95; letter-spacing: .02em; color: #111; pointer-events: none; z-index: 0; }
+.uz-st { position: sticky; top: 0; height: 100vh; overflow: hidden; background: #f6f4ef; }
+.uz-title { position: absolute; left: 0; right: 0; top: 11vh; text-align: center; font-family: Anton, Impact, sans-serif; font-size: clamp(44px, 12vw, 150px); line-height: .95; letter-spacing: .06em; color: #111; pointer-events: none; z-index: 0; }
 .uz-title small { display: block; font-family: "Segoe UI", Helvetica, Arial, sans-serif; font-size: 12px; letter-spacing: .3em; font-weight: 600; margin-top: 10px; color: #666; }
 .uz-shop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; z-index: 1; background: #f4f3f7; pointer-events: none; clip-path: polygon(0 0, 0 0, 0 0); will-change: clip-path; }
 .uz-h { position: absolute; left: 50%; top: 47%; z-index: 2; width: min(94vw, 72vh * 1.065); aspect-ratio: 718 / 674; margin-left: calc(min(94vw, 72vh * 1.065) / -2); margin-top: calc(min(94vw, 72vh * 1.065) / -2 * 0.9387); }
 .uz-h img.pc { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; pointer-events: none; will-change: transform, opacity, clip-path; backface-visibility: hidden; }
 .uz-sl { position: absolute; z-index: 5; pointer-events: auto; touch-action: none; cursor: grab; padding: 14px; margin: -14px; box-sizing: content-box; -webkit-user-drag: none; user-select: none; will-change: top, opacity; }
+.uz-sub { position: absolute; left: 0; right: 0; top: 100%; margin-top: 2.2vh; text-align: center; font: 300 12px "Segoe UI", Helvetica, Arial, sans-serif; letter-spacing: .5em; color: #444; text-transform: uppercase; pointer-events: none; }
 .uz-hint { position: absolute; left: 0; right: 0; bottom: 4vh; text-align: center; font-size: 12px; letter-spacing: .22em; font-weight: 700; color: #111; z-index: 4; pointer-events: none; }
 .uz-hint i { display: block; width: 2px; height: 30px; background: #111; margin: 10px auto 0; animation: uzd 1.4s ease-in-out infinite; transform-origin: top; }
 @keyframes uzd { 0%,100% { transform: scaleY(.3); opacity: .4; } 50% { transform: scaleY(1); opacity: 1; } }
@@ -35,7 +36,8 @@ body.uzhome { background: #fff; }
       <img class="pc" id="pL" src="hero-big.webp" alt="" draggable="false">
       <img class="pc" id="pR" src="hero-big.webp" alt="" draggable="false">
       <svg id="jS" style="position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none"><line id="eL" stroke="#c5c8ce" stroke-linecap="butt"/><line id="eR" stroke="#c5c8ce" stroke-linecap="butt"/></svg>
-      <img class="uz-sl" id="uzSl" src="hero-slider.webp" alt="Pull the zipper" draggable="false">
+      <div class="uz-sub" id="uzSub">New Collection</div>
+       <img class="uz-sl" id="uzSl" src="hero-slider.webp" alt="Pull the zipper" draggable="false">
     </div>
     <div class="uz-hint" id="uzHint">SCROLL TO UNZIP<i></i></div>
   </div>
@@ -48,7 +50,7 @@ body.uzhome { background: #fff; }
   document.getElementById("uzShop").src = innerWidth > 900 ? "shop-preview-d.jpg" : "shop-preview-m.jpg";
   const uz = document.getElementById("uz"), H = document.getElementById("uzH");
   const pLow = document.getElementById("pLow"), pL = document.getElementById("pL"), pR = document.getElementById("pR");
-  const eL = document.getElementById("eL"), eR = document.getElementById("eR"), sl = document.getElementById("uzSl"), shop = document.getElementById("uzShop");
+  const subE = document.getElementById("uzSub"), eL = document.getElementById("eL"), eR = document.getElementById("eR"), sl = document.getElementById("uzSl"), shop = document.getElementById("uzShop");
   const hint = document.getElementById("uzHint"), ttl = document.getElementById("uzTitle");
   // picture is 718 x 674: zipper x = 357, zipper start y = 262, zipper end y = 585
   const IW = 718, IH = 674, ZX = 357, Y0 = 262, Y1 = 585;
@@ -86,7 +88,7 @@ body.uzhome { background: #fff; }
     sl.style.width = 44 * s + "px"; sl.style.height = 50 * s + "px";
     sl.style.left = (ax - 22 * s) + "px"; sl.style.top = (ay - 6 * s) + "px";
     sl.style.opacity = 1 - clamp(q * 3);
-    hint.style.opacity = clamp(1 - t * 8); ttl.style.opacity = clamp(1 - t * 2.2);
+    hint.style.opacity = subE.style.opacity = clamp(1 - t * 8); ttl.style.opacity = clamp(1 - t * 2.2);
     // the shop shows only through the opening, then everywhere
     if (t <= 0.001) shop.style.clipPath = "polygon(0 0,0 0,0 0)";
     else if (q > 0) shop.style.clipPath = "none";

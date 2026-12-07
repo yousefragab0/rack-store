@@ -724,3 +724,19 @@ body.shop .mcats{display:flex;justify-content:center;gap:6px;padding:12px 10px 2
 /* v36 checkout button under the cart cards */
 .cb-go{flex-basis:100%;align-self:center;text-align:center;max-width:320px;margin:4px auto 0;padding:13px 22px;border-radius:12px;background:#111;color:#fff;font:700 13px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase}
 @media(max-width:700px){.cb-go{grid-column:1/-1;max-width:none}}
+
+/* v37 look refresh: bigger rack cards, warm background, black bold buttons, spaced type */
+body.shop { background: linear-gradient(180deg,#f6f4ef 0%,#ebe8e1 100%); }
+body.shop #nav { background: rgba(246,244,239,.92); }
+body.shop .item { width: 232px; }
+body.shop .track { gap: 46px; }
+@media (max-width: 700px) { body.shop .item { width: 196px; } body.shop .track { gap: 34px; padding: 0 34px; } }
+body.shop #nav .links a { text-transform: uppercase; letter-spacing: .14em; font-size: 12px; font-weight: 600; }
+body.shop .coll { letter-spacing: .2em; font-size: 11px; }
+.mcats a { text-transform: uppercase; letter-spacing: .12em; font-size: 12px; font-weight: 700; }
+.mcats a { background: #fbfaf7; }
+.pov-name { text-transform: uppercase; letter-spacing: .08em; font-weight: 800; }
+.pov-add, .cb-go, body.shop .btn, .btn[type=submit] { background: #111; color: #fff; border: 0; border-radius: 6px; font-weight: 800; font-size: 13px; letter-spacing: .18em; text-transform: uppercase; }
+.pov-add { padding: 16px; }
+.pov-add.done { background: #2fa84f; }
+.cb-go { border-radius: 6px; font-size: 13px; letter-spacing: .18em; }
