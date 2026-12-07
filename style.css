@@ -714,3 +714,10 @@ body.home .btn { background: #111; color: #fff; border: 0; border-radius: 999px;
 .cb-c:only-child,.cb-c:last-child:nth-child(odd){grid-column:1/-1}
 }
 #cartBand{width:100%;box-sizing:border-box}
+/* v35 mobile category tabs */
+.mcats{display:none}
+@media(max-width:700px){
+body.shop .mcats{display:flex;justify-content:center;gap:6px;padding:12px 10px 2px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.mcats a{flex:none;padding:8px 14px;border-radius:20px;background:#fff;color:#555;font:600 13px Inter,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.mcats a.on{background:#111;color:#fff}
+}
