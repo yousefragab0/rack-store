@@ -758,3 +758,7 @@ body.cartpg input, body.cartpg textarea { background: #fff; color: #111; border-
 body.cartpg .cq-note { color: #6d6a64; }
 body.cartpg .btn[type=submit] { display: block; width: 100%; padding: 16px 20px; font-size: 14px; }
 body.cartpg .line.sel { border-color: #111; box-shadow: 0 0 0 1px #111; }
+
+/* v40 full mannequin photos shown as they are */
+.fq-in img.full { height: 100%; object-fit: contain; object-position: bottom; }
+.fq-in #mqFull, .fq-in #cqFull { display: none; }

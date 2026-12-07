@@ -13,7 +13,7 @@
   <h1>Your cart</h1>
   <div class="cartwrap">
     <aside class="cart-mq">
-      <div class="fq"><div class="fq-in" id="cqIn"><img id="cqBase" src="base.jpg" alt=""><img id="cqBot" alt=""><img id="cqTop" alt=""></div></div>
+      <div class="fq"><div class="fq-in" id="cqIn"><img id="cqBase" src="base.jpg" alt=""><img id="cqBot" alt=""><img id="cqTop" alt=""><img id="cqFull" class="full" alt=""></div></div>
       <div class="cq-note" id="cqNote">Your mannequin</div>
     </aside>
     <div id="content"></div>
@@ -39,7 +39,10 @@
       const o = { p: p, c: c };
       if (slot === "bot") { if (!bot || pick.bot === key || pick.bot === "" ) bot = o; } else { if (!top || pick.top === key || pick.top === "") top = o; }
     });
-    lay("cqBot", bot ? cutOf(bot.c) : ""); lay("cqTop", top ? cutOf(top.c) : "");
+    const fullSrc = top && (!bot || bot.p.id === 31) ? fullOf(top.c) : "";
+    lay("cqFull", fullSrc);
+    document.getElementById("cqBase").style.display = fullSrc ? "none" : "block";
+    lay("cqBot", fullSrc ? "" : (bot ? cutOf(bot.c) : "")); lay("cqTop", fullSrc ? "" : (top ? cutOf(top.c) : ""));
     const names = [top, bot].filter(Boolean).map(function (o) { return o.p.name + " · " + o.c.name; });
     document.getElementById("cqNote").textContent = names.length ? "Wearing: " + names.join(" + ") : "Your mannequin";
     let H = 175, W = 70;

@@ -75,3 +75,11 @@ function buildChrome(active) {
   }
   updateBadge();
 }
+
+// full mannequin photos (top + jeans), shown as they are
+const MQ_FULL = ["ls-black","ls-raglan","arch-burgundy","arch-navy","arch-brown","arch-black","sky","zip-black","zip-grey","polo","ny-blue","ny-maroon","zip2-grey","zip2-navy","zip-zebra","zip-leopard"];
+function fullOf(c) {
+  if (!c || !c.look) return "";
+  const b = c.look.replace(/^look-/, "").replace(/\.jpg$/, "");
+  return MQ_FULL.indexOf(b) >= 0 ? "mq-" + b + ".webp" : "";
+}

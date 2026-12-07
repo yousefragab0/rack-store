@@ -191,8 +191,11 @@
     im.style.display = "block";
   }
   function mqRender() {
-    setLay("mqBot", MQ.bot ? cutOf(MQ.bot.p.colors[MQ.bot.c]) : "");
-    setLay("mqTop", MQ.top ? cutOf(MQ.top.p.colors[MQ.top.c]) : "");
+    const fullSrc = MQ.top && (!MQ.bot || MQ.bot.p.id === 31) ? fullOf(MQ.top.p.colors[MQ.top.c]) : "";
+    setLay("mqFull", fullSrc);
+    g("mqBase").style.display = fullSrc ? "none" : "block";
+    setLay("mqBot", fullSrc ? "" : (MQ.bot ? cutOf(MQ.bot.p.colors[MQ.bot.c]) : ""));
+    setLay("mqTop", fullSrc ? "" : (MQ.top ? cutOf(MQ.top.p.colors[MQ.top.c]) : ""));
     const w = g("mqWear"); w.innerHTML = "";
     [["Top", "top"], ["Bottom", "bot"]].forEach(function (s) {
       const o = MQ[s[1]]; if (!o) return;
