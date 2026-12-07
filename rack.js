@@ -43,11 +43,9 @@
     it.appendChild(sw);
     track.appendChild(it);
     items.push({ el: it, p: p, c: c0 });
-    let timer = null;
     function activate() {
       if (it._dragged) return;
-      if (timer) { clearTimeout(timer); timer = null; quickAdd(p, it, c0); }
-      else timer = setTimeout(function () { timer = null; openPov(i); }, 260);
+      openPov(i);                      // one tap opens the product (no more accidental add on double tap)
     }
     it.addEventListener("click", activate);
     it.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); openPov(i); } });
@@ -378,6 +376,11 @@
       inf.querySelector(".cb-r").onclick = function () { saveCart(cart.filter(function (x) { return x !== it; })); };
       d.appendChild(th); d.appendChild(inf); band.appendChild(d);
     });
+    if (cart.length) {
+      const go = document.createElement("a"); go.className = "cb-go"; go.href = "cart.html";
+      go.textContent = "Checkout \u00b7 " + fmt(cartTotal());
+      band.appendChild(go);
+    }
   }
   const ub = updateBadge;
   updateBadge = function () { ub(); renderBand(); };

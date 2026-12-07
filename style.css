@@ -721,3 +721,6 @@ body.shop .mcats{display:flex;justify-content:center;gap:6px;padding:12px 10px 2
 .mcats a{flex:none;padding:8px 14px;border-radius:20px;background:#fff;color:#555;font:600 13px Inter,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.08)}
 .mcats a.on{background:#111;color:#fff}
 }
+/* v36 checkout button under the cart cards */
+.cb-go{flex-basis:100%;align-self:center;text-align:center;max-width:320px;margin:4px auto 0;padding:13px 22px;border-radius:12px;background:#111;color:#fff;font:700 13px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+@media(max-width:700px){.cb-go{grid-column:1/-1;max-width:none}}
