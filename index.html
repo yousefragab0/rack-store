@@ -17,7 +17,7 @@ body.uzhome { background: #f6f4ef; }
 .uz-shop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; z-index: 1; background: #f4f3f7; pointer-events: none; clip-path: polygon(0 0, 0 0, 0 0); will-change: clip-path; }
 .uz-h { position: absolute; left: 50%; top: 47%; z-index: 2; width: min(94vw, 72vh * 1.065); aspect-ratio: 718 / 674; margin-left: calc(min(94vw, 72vh * 1.065) / -2); margin-top: calc(min(94vw, 72vh * 1.065) / -2 * 0.9387); }
 .uz-h img.pc { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; pointer-events: none; will-change: transform, opacity, clip-path; backface-visibility: hidden; }
-.uz-sl { position: absolute; z-index: 5; pointer-events: auto; touch-action: none; cursor: grab; padding: 14px; margin: -14px; box-sizing: content-box; -webkit-user-drag: none; user-select: none; will-change: top, opacity; }
+.uz-sl { position: absolute; z-index: 5; pointer-events: none; padding: 14px; margin: -14px; box-sizing: content-box; -webkit-user-drag: none; user-select: none; will-change: top, opacity; }
 .uz-sub { position: absolute; left: 0; right: 0; top: 100%; margin-top: 2.2vh; text-align: center; font: 300 12px "Segoe UI", Helvetica, Arial, sans-serif; letter-spacing: .5em; color: #444; text-transform: uppercase; pointer-events: none; }
 .uz-hint { position: absolute; left: 0; right: 0; bottom: 4vh; text-align: center; font-size: 12px; letter-spacing: .22em; font-weight: 700; color: #111; z-index: 4; pointer-events: none; }
 .uz-hint i { display: block; width: 2px; height: 30px; background: #111; margin: 10px auto 0; animation: uzd 1.4s ease-in-out infinite; transform-origin: top; }
@@ -32,8 +32,9 @@ body.uzhome { background: #f6f4ef; }
     <div class="uz-title" id="uzTitle">VÆRIX<small>STREETWEAR · EGYPT</small></div>
     <img class="uz-shop" id="uzShop" alt="" draggable="false">
     <div class="uz-h" id="uzH" role="img" aria-label="Zip hoodie">
-      <img class="pc" id="pL" alt="" draggable="false">
-      <img class="pc" id="pR" alt="" draggable="false">
+      <img class="pc" id="pLow" src="hero-big.webp" alt="" draggable="false">
+      <img class="pc" id="pL" src="hero-big.webp" alt="" draggable="false">
+      <img class="pc" id="pR" src="hero-big.webp" alt="" draggable="false">
       <svg id="jS" style="position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none"><line id="eL" stroke="#c5c8ce" stroke-linecap="butt"/><line id="eR" stroke="#c5c8ce" stroke-linecap="butt"/></svg>
       <div class="uz-sub" id="uzSub">New Collection</div>
        <img class="uz-sl" id="uzSl" src="hero-slider.webp" alt="Pull the zipper" draggable="false">
@@ -46,11 +47,9 @@ body.uzhome { background: #f6f4ef; }
 <script src="cart.js"></script>
 <script>
   buildChrome("");
-  var heroSrc = innerWidth > 900 ? "hero-big.webp" : "hero-mid.webp";
-  document.getElementById("pL").src = document.getElementById("pR").src = heroSrc;
   document.getElementById("uzShop").src = innerWidth > 900 ? "shop-preview-d.jpg" : "shop-preview-m.jpg";
   const uz = document.getElementById("uz"), H = document.getElementById("uzH");
-  const pL = document.getElementById("pL"), pR = document.getElementById("pR");
+  const pLow = document.getElementById("pLow"), pL = document.getElementById("pL"), pR = document.getElementById("pR");
   const subE = document.getElementById("uzSub"), eL = document.getElementById("eL"), eR = document.getElementById("eR"), sl = document.getElementById("uzSl"), shop = document.getElementById("uzShop");
   const hint = document.getElementById("uzHint"), ttl = document.getElementById("uzTitle");
   // picture is 718 x 674: zipper x = 357, zipper start y = 262, zipper end y = 585
@@ -59,10 +58,7 @@ body.uzhome { background: #f6f4ef; }
   function ease(x) { return x * x * (3 - 2 * x); }
   function clamp(x) { return Math.max(0, Math.min(1, x)); }
   let going = false, total = 1, HW = 1, HL = 0, HT = 0, uzTop = 0;
-  function measure() { total = Math.min(uz.offsetHeight - innerHeight, document.documentElement.scrollHeight - innerHeight - uz.offsetTop); HW = H.offsetWidth; HL = H.offsetLeft; HT = H.offsetTop; uzTop = uz.offsetTop;
-    var k = HW / IW; eL.setAttribute("stroke-width", 3 * k); eR.setAttribute("stroke-width", 3 * k);
-    eL.setAttribute("stroke-dasharray", 5 * k + " " + 4 * k); eR.setAttribute("stroke-dasharray", 5 * k + " " + 4 * k);
-    sl.style.width = 44 * k + "px"; sl.style.height = 50 * k + "px"; }
+  function measure() { total = Math.min(uz.offsetHeight - innerHeight, document.documentElement.scrollHeight - innerHeight - uz.offsetTop); HW = H.offsetWidth; HL = H.offsetLeft; HT = H.offsetTop; uzTop = uz.offsetTop; }
   function update() {
     const maxS = document.documentElement.scrollHeight - innerHeight;
     const tot = Math.min(total, maxS - uzTop);
@@ -77,15 +73,19 @@ body.uzhome { background: #f6f4ef; }
     // the zipper opens only from the collar down: the hood above stays whole
     const gTop = 12 * ease(clamp(p * 1.5)) + q * 360;
     const lx = (ZX - gTop) * s, rx = (ZX + gTop) * s, y0 = Y0 * s;
-      pL.style.clipPath = "polygon(0 0," + (ax + .6) + "px 0," + (ax + .6) + "px " + y0 + "px," + lx + "px " + y0 + "px," + ax + "px " + ay + "px," + ax + "px 100%,0 100%)";
+    pLow.style.display = "none";
+    pL.style.clipPath = "polygon(0 0," + (ax + .6) + "px 0," + (ax + .6) + "px " + y0 + "px," + lx + "px " + y0 + "px," + ax + "px " + ay + "px," + ax + "px 100%,0 100%)";
     pR.style.clipPath = "polygon(" + (ax - .6) + "px 0,100% 0,100% 100%," + ax + "px 100%," + ax + "px " + ay + "px," + rx + "px " + y0 + "px," + (ax - .6) + "px " + y0 + "px)";
     pL.style.transform = "translateX(" + (-q * 60) + "vw)"; pR.style.transform = "translateX(" + (q * 60) + "vw)";
     pL.style.opacity = pR.style.opacity = 1 - clamp((q - .5) / .5);
     eL.setAttribute("x1", lx); eL.setAttribute("y1", y0); eL.setAttribute("x2", ax); eL.setAttribute("y2", ay);
     eR.setAttribute("x1", rx); eR.setAttribute("y1", y0); eR.setAttribute("x2", ax); eR.setAttribute("y2", ay);
+    eL.setAttribute("stroke-width", 3 * s); eR.setAttribute("stroke-width", 3 * s);
+    eL.setAttribute("stroke-dasharray", 5 * s + " " + 4 * s); eR.setAttribute("stroke-dasharray", 5 * s + " " + 4 * s);
     eL.style.opacity = eR.style.opacity = t <= 0.001 ? 0 : 1 - clamp(q * 3);
     eL.style.transform = "translateX(" + (-q * 60) + "vw)"; eR.style.transform = "translateX(" + (q * 60) + "vw)";
     // the real slider follows the zipper
+    sl.style.width = 44 * s + "px"; sl.style.height = 50 * s + "px";
     sl.style.left = (ax - 22 * s) + "px"; sl.style.top = (ay - 6 * s) + "px";
     sl.style.opacity = 1 - clamp(q * 3);
     hint.style.opacity = subE.style.opacity = clamp(1 - t * 8); ttl.style.opacity = clamp(1 - t * 2.2);
@@ -98,19 +98,6 @@ body.uzhome { background: #f6f4ef; }
   let tk = false;
   function onS() { if (!tk) { tk = true; requestAnimationFrame(function () { tk = false; update(); }); } }
   addEventListener("scroll", onS, { passive: true }); addEventListener("load", function () { measure(); update(); }); addEventListener("resize", function () { measure(); onS(); });
-  // drag the slider: finger/mouse y -> scroll position (page itself never moves on its own)
-  var drag = false;
-  sl.addEventListener("pointerdown", function (e) { drag = true; try { sl.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); });
-  sl.addEventListener("pointermove", function (e) {
-    if (!drag) return;
-    var r = H.getBoundingClientRect(), k = r.width / IW;
-    var py = (e.clientY - r.top) / k;                       // finger y in picture px
-    var p = clamp((py - Y0) / (Y1 - Y0));
-    scrollTo(0, uzTop + p * OPEN_END * total);
-    e.preventDefault();
-  });
-  function endDrag() { drag = false; }
-  sl.addEventListener("pointerup", endDrag); sl.addEventListener("pointercancel", endDrag);
   measure(); update();
 </script>
 </body>
