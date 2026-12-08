@@ -92,3 +92,11 @@ function fullOf(c, bc) {
   if (pb === "pants-navy") return "mqn-" + b + ".webp";
   return "";
 }
+
+// pants worn alone: the full photo for the pants colours that have one
+function fullBotOf(bc) {
+  if (!bc || !bc.look) return "";
+  const pb = bc.look.replace(/^look-/, "").replace(/\.jpg$/, "");
+  if (pb === "pants-navy") return "mqp-navy.webp";
+  return "";
+}

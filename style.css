@@ -762,3 +762,8 @@ body.cartpg .line.sel { border-color: #111; box-shadow: 0 0 0 1px #111; }
 /* v40 full mannequin photos shown as they are */
 .fq-in img.full { height: 100%; object-fit: contain; object-position: bottom; }
 .fq-in #mqFull, .fq-in #cqFull { display: none; }
+
+/* v41: tall garment pictures stay inside the popup */
+.pov-art { box-sizing: border-box; }
+.pov-art img { height: 100%; width: auto; object-fit: contain; object-position: top center; }
+@media (max-width: 900px) { .pov-art { height: 42vh; max-height: 440px; min-height: 200px; } }

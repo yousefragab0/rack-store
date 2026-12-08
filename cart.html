@@ -39,7 +39,7 @@
       const o = { p: p, c: c };
       if (slot === "bot") { if (!bot || pick.bot === key || pick.bot === "" ) bot = o; } else { if (!top || pick.top === key || pick.top === "") top = o; }
     });
-    const fullSrc = top ? fullOf(top.c, bot ? bot.c : null) : "";
+    const fullSrc = top ? fullOf(top.c, bot ? bot.c : null) : (bot ? fullBotOf(bot.c) : "");
     lay("cqFull", fullSrc);
     document.getElementById("cqBase").style.display = fullSrc ? "none" : "block";
     lay("cqBot", fullSrc ? "" : (bot ? cutOf(bot.c) : "")); lay("cqTop", fullSrc ? "" : (top ? cutOf(top.c) : ""));

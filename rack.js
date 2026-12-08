@@ -191,7 +191,7 @@
     im.style.display = "block";
   }
   function mqRender() {
-    const fullSrc = MQ.top ? fullOf(MQ.top.p.colors[MQ.top.c], MQ.bot ? MQ.bot.p.colors[MQ.bot.c] : null) : "";
+    const fullSrc = MQ.top ? fullOf(MQ.top.p.colors[MQ.top.c], MQ.bot ? MQ.bot.p.colors[MQ.bot.c] : null) : (MQ.bot ? fullBotOf(MQ.bot.p.colors[MQ.bot.c]) : "");
     setLay("mqFull", fullSrc);
     g("mqBase").style.display = fullSrc ? "none" : "block";
     setLay("mqBot", fullSrc ? "" : (MQ.bot ? cutOf(MQ.bot.p.colors[MQ.bot.c]) : ""));
