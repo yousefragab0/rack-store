@@ -21,6 +21,7 @@ body.uzhome { background: #050505; overflow: hidden; }
 .uz-it img { display: block; height: 100%; width: auto; backface-visibility: hidden; -webkit-backface-visibility: hidden; user-select: none; -webkit-user-drag: none; filter: drop-shadow(0 22px 26px rgba(0,0,0,.65)); }
 .uz-it img.b { position: absolute; left: 0; top: 0; width: 100%; object-fit: contain; transform: rotateY(180deg); }
 .uz-tag { position: absolute; left: 0; right: 0; bottom: 9%; text-align: center; z-index: 1; font: 600 12px "Segoe UI", Helvetica, Arial, sans-serif; letter-spacing: .5em; color: #fff; text-transform: uppercase; opacity: 0; pointer-events: none; }
+#uzShop { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; background: #f6f4ef; }
 .uz-word#wL { clip-path: inset(0 50% 0 0); transform-origin: 0 50%; }
 .uz-word#wR { clip-path: inset(0 0 0 50%); transform-origin: 100% 50%; }
 .uz-word { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; padding-bottom: 8%; font-family: "Archivo Black", "Arial Black", Impact, sans-serif; font-weight: 900; line-height: 1; letter-spacing: -.02em; white-space: nowrap; pointer-events: none; will-change: transform, filter; }
@@ -34,14 +35,10 @@ body.uzhome { background: #050505; overflow: hidden; }
 </style>
 </head>
 <body class="shop uzhome">
-<div id="announce"></div>
-<div id="nav"></div>
 <section class="uz" id="uz">
   <div class="uz-st" id="st">
     <div class="uz-scene" id="scene">
-      <div class="uz-slit" id="slit"></div>
-      <div class="uz-line" id="line"></div>
-      <div class="uz-tag" id="uzTag">New Collection</div>
+      <iframe id="uzShop" src="shop.html?c=all" title="" tabindex="-1" scrolling="no"></iframe>
     </div>
     <div class="uz-word" id="wL" aria-label="VÆRIX"><span>VÆRIX</span></div>
     <div class="uz-word" id="wR" aria-hidden="true"><span>VÆRIX</span></div>
@@ -53,22 +50,14 @@ body.uzhome { background: #050505; overflow: hidden; }
 <script src="garments.js"></script>
 <script src="cart.js"></script>
 <script>
-  buildChrome("");
   const uz = document.getElementById("uz"), st = document.getElementById("st");
   const wL = document.getElementById("wL"), wR = document.getElementById("wR");
-  const scene = document.getElementById("scene"), slit = document.getElementById("slit"), line = document.getElementById("line"), tag = document.getElementById("uzTag");
+  const scene = document.getElementById("scene");
   const cv = document.getElementById("uzStar"), cx = cv.getContext("2d"), hint = { style: {} };
-  // the products that wait behind the door (centre one is the biggest)
-  const LINEUP = [["camo", 17], ["burg", 34], ["det", 50, 1], ["bhd", 66], ["fleece", 83]];
-  const ITEMS = LINEUP.map(function (a, i) {       // every piece is a two-sided card (front + back) that keeps turning
-    const d = document.createElement("div"); d.className = "uz-it" + (a[2] ? " c" : ""); d.style.left = a[1] + "%";
-    const f = new Image(), b = new Image(); f.src = "lu-" + a[0] + ".webp"; b.src = "lu-" + a[0] + "-b.webp"; b.className = "b"; f.alt = b.alt = ""; f.draggable = b.draggable = false;
-    d.appendChild(f); d.appendChild(b); line.appendChild(d); return { el: d, ph: i * 75 };
-  });
   function ease(x) { return x * x * (3 - 2 * x); }
   function clamp(x) { return Math.max(0, Math.min(1, x)); }
   let going = false, W = 1, H = 1, T = 0, P = 0, Q = 0, tt = 0;
-  const DUR = 6500, OPEN_END = .55;   // the intro plays by itself in 6.5 seconds
+  const DUR = 6500, OPEN_END = .85;   // the intro plays by itself in 6.5 seconds
   function fit() {   // the word is a little wider than the screen, like the reference
     const sp = wL.firstElementChild; sp.style.fontSize = "100px";
     const w = sp.getBoundingClientRect().width || 1;
@@ -102,7 +91,6 @@ body.uzhome { background: #050505; overflow: hidden; }
     const dt = last ? Math.min(60, now - last) : 16; last = now;
     rot += dt * .0021 + Math.abs(T - (drawStar.pt || 0)) * 60; drawStar.pt = T;
     tt = Math.min(DUR, tt + dt); update(tt / DUR);
-    const ang = now * .075; ITEMS.forEach(function (it) { it.el.style.transform = "translateX(-50%) rotateY(" + (ang + it.ph) + "deg)"; });
     const c = Math.cos(rot), s = Math.sin(rot), tilt = .28 * Math.sin(rot * .6), ct = Math.cos(tilt), st2 = Math.sin(tilt);
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, SW, SHt);
     const sc = SHt / 2.15, ox = SW / 2, oy = SHt / 2;
@@ -136,7 +124,7 @@ body.uzhome { background: #050505; overflow: hidden; }
     requestAnimationFrame(drawStar);
   }
   function measure() {
-    const nh = document.getElementById("nav").offsetHeight; document.documentElement.style.setProperty("--nh", nh + "px");
+    
     W = st.clientWidth; H = st.clientHeight;
     fit(); sizeStar();
   }
@@ -151,10 +139,7 @@ body.uzhome { background: #050505; overflow: hidden; }
     wL.style.filter = wR.style.filter = "brightness(" + (1 - .55 * p) + ")";
     wL.style.opacity = wR.style.opacity = 1 - clamp((p - .96) / .04);
     scene.style.clipPath = t < .12 ? "inset(0 50% 0 50%)" : "inset(0 " + l + "px 0 " + l + "px)";
-    slit.style.opacity = 0;
-    cv.style.transform = "translateY(" + (-p * H * .30) + "px) scale(" + (1 - p * .55) + ")"; cv.style.opacity = 1;
-    line.style.transform = "scale(" + (1 + q * .55) + ")";
-    tag.style.opacity = clamp((q - .3) / .5);
+    cv.style.transform = "translateY(" + (-p * H * .30) + "px) scale(" + (1 - p * .55) + ")"; cv.style.opacity = 1 - clamp((p - .35) / .4);
     hint.style.opacity = clamp(1 - t * 8);
     if (t >= 1 && !going) { going = true; location.replace("shop.html?c=all"); }
   }
