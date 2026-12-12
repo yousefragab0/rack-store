@@ -145,7 +145,11 @@ body.uzhome { background: #050505; overflow: hidden; }
   }
   addEventListener("load", function () { measure(); });
   addEventListener("resize", function () { measure(); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { measure(); });
+  if (document.fonts) {   // measure again when the real font arrives, so the word always fits the phone screen
+    document.fonts.ready.then(function () { measure(); });
+    document.fonts.addEventListener("loadingdone", function () { measure(); });
+    document.fonts.load('900 100px "Archivo Black"').then(function () { measure(); }, function () {});
+  }
   measure(); update(0); requestAnimationFrame(drawStar);
 </script>
 </body>
