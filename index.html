@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VÆRIX | Streetwear</title>
+<meta name="description" content="VÆRIX streetwear: hoodies, t-shirts and pants. Shipping across Egypt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+body.uzhome { background: #f6f4ef; }
+.uz { position: relative; height: 250vh; }
+.uz-st { position: sticky; top: 0; height: 100vh; overflow: hidden; background: #0b0b0b; }
+.uz-title { position: absolute; left: 0; right: 0; top: 11vh; text-align: center; font-family: Anton, Impact, sans-serif; font-size: clamp(44px, 12vw, 150px); line-height: .95; letter-spacing: .06em; color: #111; pointer-events: none; z-index: 0; }
+.uz-title small { display: block; font-family: "Segoe UI", Helvetica, Arial, sans-serif; font-size: 12px; letter-spacing: .3em; font-weight: 600; margin-top: 10px; color: #666; }
+.uz-shop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; z-index: 1; background: #f4f3f7; pointer-events: none; clip-path: polygon(0 0, 0 0, 0 0); will-change: clip-path; }
+.uz-bg { position: absolute; inset: -40px; z-index: 0; background: #0b0b0b url(hero-lj.webp) center / cover; filter: blur(22px) brightness(.55); pointer-events: none; }
+.uz-h { --hw: min(100vw, 105vh); position: absolute; left: 50%; top: 0; z-index: 2; width: var(--hw); aspect-ratio: 864 / 1152; margin-left: calc(var(--hw) / -2); }
+@media (max-aspect-ratio: 1/1) { .uz-h { --hw: max(100vw, 75vh); } }
+.uz-h img.pc { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; pointer-events: none; will-change: transform, opacity, clip-path; backface-visibility: hidden; }
+.uz-sl { position: absolute; z-index: 5; pointer-events: none; padding: 14px; margin: -14px; box-sizing: content-box; -webkit-user-drag: none; user-select: none; will-change: top, opacity; }
+.uz-sub { position: absolute; left: 0; right: 0; top: 100%; margin-top: 2.2vh; text-align: center; font: 300 12px "Segoe UI", Helvetica, Arial, sans-serif; letter-spacing: .5em; color: #444; text-transform: uppercase; pointer-events: none; }
+.uz-hint { position: absolute; left: 0; right: 0; bottom: 4vh; text-align: center; font-size: 12px; letter-spacing: .22em; font-weight: 700; color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.7); z-index: 4; pointer-events: none; }
+.uz-hint i { display: block; width: 2px; height: 30px; background: #fff; margin: 10px auto 0; animation: uzd 1.4s ease-in-out infinite; transform-origin: top; }
+@keyframes uzd { 0%,100% { transform: scaleY(.3); opacity: .4; } 50% { transform: scaleY(1); opacity: 1; } }
+</style>
+</head>
+<body class="shop uzhome">
+<div id="announce"></div>
+<div id="nav"></div>
+<section class="uz" id="uz">
+  <div class="uz-st">
+    <div class="uz-bg"></div>
+    <div class="uz-title" id="uzTitle" style="display:none"></div>
+    <img class="uz-shop" id="uzShop" alt="" draggable="false">
+    <div class="uz-h" id="uzH" role="img" aria-label="Leather jacket">
+      <img class="pc" id="pLow" src="hero-lj.webp" alt="" draggable="false">
+      <img class="pc" id="pL" src="hero-lj.webp" alt="" draggable="false">
+      <img class="pc" id="pR" src="hero-lj.webp" alt="" draggable="false">
+      <svg id="jS" style="position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none"><line id="eL" stroke="#c5c8ce" stroke-linecap="butt"/><line id="eR" stroke="#c5c8ce" stroke-linecap="butt"/></svg>
+      <div class="uz-sub" id="uzSub" style="display:none">New Collection</div>
+       <img class="uz-sl" id="uzSl" src="hero-slider.webp" alt="Pull the zipper" draggable="false">
+    </div>
+    <div class="uz-hint" id="uzHint">SCROLL TO UNZIP<i></i></div>
+  </div>
+</section>
+<script src="products.js"></script>
+<script src="garments.js"></script>
+<script src="cart.js"></script>
+<script>
+  buildChrome("");
+  document.getElementById("uz").style.marginTop = -document.getElementById("nav").offsetHeight + "px";   // the jacket starts at the very top, under the menu
+  document.getElementById("uzShop").src = innerWidth > 900 ? "shop-preview-d.jpg" : "shop-preview-m.jpg";
+  const uz = document.getElementById("uz"), H = document.getElementById("uzH");
+  const pLow = document.getElementById("pLow"), pL = document.getElementById("pL"), pR = document.getElementById("pR");
+  const subE = document.getElementById("uzSub"), eL = document.getElementById("eL"), eR = document.getElementById("eR"), sl = document.getElementById("uzSl"), shop = document.getElementById("uzShop");
+  const hint = document.getElementById("uzHint"), ttl = document.getElementById("uzTitle");
+  // picture is 864 x 1152: zipper x = 432, the opening starts under the collar at y = 248, the slider starts at y = 418 and runs down to y = 1080
+  const IW = 864, IH = 1152, ZX = 432, Y0 = 248, S0 = 300, Y1 = 1080;
+  const OPEN_END = .8;
+  function ease(x) { return x * x * (3 - 2 * x); }
+  function clamp(x) { return Math.max(0, Math.min(1, x)); }
+  let going = false, total = 1, HW = 1, HL = 0, HT = 0, uzTop = 0;
+  function measure() { total = Math.min(uz.offsetHeight - innerHeight, document.documentElement.scrollHeight - innerHeight - uz.offsetTop); HW = H.offsetWidth; HL = H.offsetLeft; HT = H.offsetTop; uzTop = uz.offsetTop; }
+  function update() {
+    const maxS = document.documentElement.scrollHeight - innerHeight;
+    const tot = Math.min(total, maxS - uzTop);
+    const t = clamp((scrollY - uzTop) / tot);
+    const p = clamp(t / OPEN_END);                       // the slider travels from the start of the zipper to its end
+    const q = ease(clamp((t - OPEN_END) / (1 - OPEN_END)));  // then the hoodie finishes opening and lets go
+    const s = HW / IW;                        // picture px -> screen px
+    const sy = S0 + (Y1 - S0) * p;                       // slider position, picture px
+    // the picture fills the whole screen and slides up so that the slider stays in view
+    HT = Math.min(0, Math.max(innerHeight - IH * s, innerHeight * .46 - sy * s)); H.style.top = HT + "px";
+    const syP = sy / IH * 100, zxP = ZX / IW * 100;
+    const ax = ZX * s, ay = sy * s;
+    // the opening: a narrow V with its tip at the slider, widening up to the top (no swinging)
+    // the zipper opens only from the collar down: the hood above stays whole
+    const gTop = 34 + 300 * ease(p) + q * 130;
+    const lx = (ZX - gTop) * s, rx = (ZX + gTop) * s, y0 = Y0 * s;
+    pLow.style.display = "none";
+    pL.style.clipPath = "polygon(0 0," + (ax + .6) + "px 0," + (ax + .6) + "px " + y0 + "px," + lx + "px " + y0 + "px," + ax + "px " + ay + "px," + ax + "px 100%,0 100%)";
+    pR.style.clipPath = "polygon(" + (ax - .6) + "px 0,100% 0,100% 100%," + ax + "px 100%," + ax + "px " + ay + "px," + rx + "px " + y0 + "px," + (ax - .6) + "px " + y0 + "px)";
+    pL.style.transform = "translateX(" + (-q * 60) + "vw)"; pR.style.transform = "translateX(" + (q * 60) + "vw)";
+    pL.style.opacity = pR.style.opacity = 1 - clamp((q - .5) / .5);
+    eL.setAttribute("x1", lx); eL.setAttribute("y1", y0); eL.setAttribute("x2", ax); eL.setAttribute("y2", ay);
+    eR.setAttribute("x1", rx); eR.setAttribute("y1", y0); eR.setAttribute("x2", ax); eR.setAttribute("y2", ay);
+    eL.setAttribute("stroke-width", 3 * s); eR.setAttribute("stroke-width", 3 * s);
+    eL.setAttribute("stroke-dasharray", 5 * s + " " + 4 * s); eR.setAttribute("stroke-dasharray", 5 * s + " " + 4 * s);
+    eL.style.opacity = eR.style.opacity = t <= 0.001 ? 0 : 1 - clamp(q * 3);
+    eL.style.transform = "translateX(" + (-q * 60) + "vw)"; eR.style.transform = "translateX(" + (q * 60) + "vw)";
+    // the real slider follows the zipper
+    sl.style.width = 38 * s + "px"; sl.style.height = 78 * s + "px";
+    sl.style.left = (ax - 22 * s) + "px"; sl.style.top = (ay - 6 * s) + "px";
+    sl.style.opacity = 1 - clamp(q * 3);
+    hint.style.opacity = subE.style.opacity = clamp(1 - t * 8); ttl.style.opacity = clamp(1 - t * 2.2);
+    // the shop shows only through the opening, then everywhere
+    if (t <= 0.001) shop.style.clipPath = "polygon(0 0,0 0,0 0)";
+    else if (q > 0) shop.style.clipPath = "none";
+    else shop.style.clipPath = "polygon(" + (HL + lx) + "px " + (HT + y0) + "px," + (HL + ax) + "px " + (HT + ay) + "px," + (HL + rx) + "px " + (HT + y0) + "px)";
+    if ((t >= .985 || scrollY >= maxS - 2 && t > .8) && !going) { going = true; location.replace("shop.html?c=all"); }
+  }
+  let tk = false;
+  function onS() { if (!tk) { tk = true; requestAnimationFrame(function () { tk = false; update(); }); } }
+  addEventListener("scroll", onS, { passive: true }); addEventListener("load", function () { measure(); update(); }); addEventListener("resize", function () { measure(); onS(); });
+  measure(); update();
+</script>
+</body>
+</html>
