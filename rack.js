@@ -161,7 +161,7 @@
   const byId = function (id) { return products.find(function (x) { return x.id === id; }); };
   const isBot = function (p) { return p.type === "pants"; };
   const worn = function (c) { return !!(c && (c.mq || c.look)); };
-  let mqView = "f", mqHas = false;
+  let mqView = "f", mqHas = false, mqLastPv = "front";
   const cutOf = function (c) { return c && c.look ? "w-" + c.look.replace(/^look-/, "").replace(/\.jpg$/, ".webp") : ""; };
   const g = function (id) { return document.getElementById(id); };
   function mqSave() {
@@ -255,7 +255,7 @@
     });
   })();
   // ---- turn the mannequin: drag it, or tap Turn (the photos are flat, so it turns like a card in 3D) ----
-  let mqAng = 0, mqAnim = 0, mqBusy = false, mqDown = false, mqIdle = 0, mqDir = 1;
+  let mqAng = 0, mqAnim = 0, mqBusy = false, mqDown = false, mqIdle = 0;
   const mqQuad = function () { return !!((MQ.top && !MQ.bot && MQ.top.p.colors[MQ.top.c].side) || (MQ.bot && !MQ.top && MQ.bot.p.colors[MQ.bot.c].side)); };   // photos from the sides too
   function mqSetAng(a) {
     mqAng = ((a % 360) + 360) % 360;
@@ -272,7 +272,8 @@
     ["mqFull", "mqOver"].forEach(function (id) { g(id).style.transform = "perspective(900px) rotateY(" + rot.toFixed(1) + "deg)"; });
   }
   function mqFollow() {   // the mannequin turns with the product picture
-    if (!mqHas || mqView === "l" || mqView === "r") return;
+    if (!mqHas || pview === mqLastPv) return; mqLastPv = pview;   // only when the Front/Back of the product changes, so the mannequin never snaps while it turns
+    if (mqView === "l" || mqView === "r") return;
     const want = pview === "back" ? 180 : 0, cur = mqView === "b" ? 180 : 0;
     if (cur === want) return;
     mqGo(want + 360 * Math.round((mqAng - want) / 360), 480);
@@ -298,17 +299,13 @@
     };
     box.addEventListener("pointerup", up); box.addEventListener("pointercancel", up);
   })();
-  // it turns by itself all the time (like a video); drag it and it follows your finger; it keeps swinging 180 degrees even while a product is open
+  // it turns by itself all the time, a full circle: front -> right side -> back -> left side -> front (like a video);
+  // drag it and it follows your finger; a moment after you let go it keeps turning from where it is
   (function () {
-    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let last = performance.now();
     function tick(t) {
       const dt = Math.min(64, t - last); last = t;
-      if (mqHas && !mqDown && !mqBusy && t > mqIdle) {   // swings 180 degrees: front -> back -> front, slower near the ends
-        const step = dt * 0.07 * (0.3 + 0.7 * Math.sin(Math.PI * Math.min(180, mqAng) / 180));
-        if (mqAng > 180) mqSetAng(mqAng + step);
-        else { let n = mqAng + mqDir * step; if (n >= 180) { n = 180; mqDir = -1; } else if (n <= 0) { n = 0; mqDir = 1; } mqSetAng(n); }
-      }
+      if (mqHas && !mqDown && !mqBusy && t > mqIdle) mqSetAng(mqAng - dt * 0.05);
       requestAnimationFrame(tick);
     }
     requestAnimationFrame(tick);
