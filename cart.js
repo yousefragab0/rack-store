@@ -98,7 +98,11 @@ function mqScene(tc, bc, view) {
   const t = tc && tc.mq ? tc.mq : "", b = bc && bc.mq ? bc.mq : "";
   let s = view === true ? "b" : (view || "f");
   if (!t && !b) return null;
-  if (s === "l" || s === "r") { if (t && !b && tc.side) return { base: "m-" + tc.side + "-" + s + ".webp", over: "" }; s = "f"; }
+  if (s === "l" || s === "r") {
+    if (t && !b && tc.side) return { base: "m-" + tc.side + "-" + s + ".webp", over: "" };
+    if (b && !t && bc.side) return { base: "m-" + bc.side + "-" + s + ".webp", over: "" };
+    s = "f";
+  }
   if (b) return { base: "m-" + b + "-" + s + ".webp", over: t ? "mt-" + t + "-" + s + ".webp" : "" };
   return { base: "m-" + t + "-" + s + ".webp", over: "" };
 }

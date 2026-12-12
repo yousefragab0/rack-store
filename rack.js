@@ -256,7 +256,7 @@
   })();
   // ---- turn the mannequin: drag it, or tap Turn (the photos are flat, so it turns like a card in 3D) ----
   let mqAng = 0, mqAnim = 0;
-  const mqQuad = function () { return !!(MQ.top && !MQ.bot && MQ.top.p.colors[MQ.top.c].side); };   // photos from the sides too
+  const mqQuad = function () { return !!((MQ.top && !MQ.bot && MQ.top.p.colors[MQ.top.c].side) || (MQ.bot && !MQ.top && MQ.bot.p.colors[MQ.bot.c].side)); };   // photos from the sides too
   function mqSetAng(a) {
     mqAng = ((a % 360) + 360) % 360;
     let view, rot;
