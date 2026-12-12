@@ -13,13 +13,17 @@ body.uzhome { background: #050505; overflow: hidden; }
 .uz { position: relative; height: calc(100vh - var(--nh, 0px)); }
 .uz-st { position: relative; height: 100%; overflow: hidden; background: #050505; }
 .uz-scene { position: absolute; inset: 0; z-index: 1; pointer-events: none; clip-path: inset(0 50% 0 50%); will-change: clip-path;
-  background: radial-gradient(ellipse 46% 60% at 50% 52%, rgba(255,255,255,.30), rgba(255,255,255,.07) 55%, transparent 78%), #050505; }
+  background: radial-gradient(ellipse 44% 58% at 50% 56%, rgba(255,255,255,.62), rgba(255,255,255,.18) 55%, transparent 80%), #050505; }
 .uz-slit { position: absolute; inset: 0; background: linear-gradient(90deg, #6d6d6d, #d9d9d9 50%, #6d6d6d); will-change: opacity; }
-.uz-line { position: absolute; left: 0; right: 0; top: 0; bottom: 0; transform-origin: 50% 62%; will-change: transform; }
-.uz-line img { position: absolute; bottom: 30%; height: min(27vh, 36vw); width: auto; transform: translateX(-50%); user-select: none; -webkit-user-drag: none; filter: drop-shadow(0 22px 26px rgba(0,0,0,.65)); }
-.uz-line img.c { height: min(40vh, 52vw); bottom: 27%; }
+.uz-line { position: absolute; left: 0; right: 0; top: 0; bottom: 0; transform-origin: 50% 62%; will-change: transform; perspective: 1100px; }
+.uz-it { position: absolute; bottom: 30%; height: min(27vh, 36vw); transform-style: preserve-3d; }
+.uz-it.c { height: min(40vh, 52vw); bottom: 27%; }
+.uz-it img { display: block; height: 100%; width: auto; backface-visibility: hidden; -webkit-backface-visibility: hidden; user-select: none; -webkit-user-drag: none; filter: drop-shadow(0 22px 26px rgba(0,0,0,.65)); }
+.uz-it img.b { position: absolute; left: 0; top: 0; width: 100%; object-fit: contain; transform: rotateY(180deg); }
 .uz-tag { position: absolute; left: 0; right: 0; bottom: 9%; text-align: center; z-index: 1; font: 600 12px "Segoe UI", Helvetica, Arial, sans-serif; letter-spacing: .5em; color: #fff; text-transform: uppercase; opacity: 0; pointer-events: none; }
-.uz-word { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; padding-bottom: 8%; font-family: "Archivo Black", "Arial Black", Impact, sans-serif; font-weight: 900; line-height: 1; letter-spacing: -.02em; white-space: nowrap; pointer-events: none; will-change: clip-path; }
+.uz-word#wL { clip-path: inset(0 50% 0 0); transform-origin: 0 50%; }
+.uz-word#wR { clip-path: inset(0 0 0 50%); transform-origin: 100% 50%; }
+.uz-word { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; padding-bottom: 8%; font-family: "Archivo Black", "Arial Black", Impact, sans-serif; font-weight: 900; line-height: 1; letter-spacing: -.02em; white-space: nowrap; pointer-events: none; will-change: transform, filter; }
 .uz-word span { display: block; background: linear-gradient(180deg, #e8e6e3 0%, #cfcdca 60%, #b4b2af 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 #uzStar { position: absolute; z-index: 4; left: 50%; top: 50%; pointer-events: none; will-change: transform, opacity; }
 .uz-skip { position: absolute; right: 18px; bottom: 18px; z-index: 7; font: 600 11px "Segoe UI", Helvetica, Arial, sans-serif; letter-spacing: .3em; color: #fff; opacity: .7; text-transform: uppercase; padding: 10px 14px; border: 1px solid rgba(255,255,255,.35); border-radius: 99px; text-decoration: none; }
@@ -55,12 +59,16 @@ body.uzhome { background: #050505; overflow: hidden; }
   const scene = document.getElementById("scene"), slit = document.getElementById("slit"), line = document.getElementById("line"), tag = document.getElementById("uzTag");
   const cv = document.getElementById("uzStar"), cx = cv.getContext("2d"), hint = { style: {} };
   // the products that wait behind the door (centre one is the biggest)
-  const LINEUP = [["lu-camo.webp", 17], ["lu-burg.webp", 34], ["lu-det.webp", 50, 1], ["lu-bhd.webp", 66], ["lu-fleece.webp", 83]];
-  LINEUP.forEach(function (a) { const im = document.createElement("img"); im.src = a[0]; im.alt = ""; im.draggable = false; im.style.left = a[1] + "%"; if (a[2]) im.className = "c"; line.appendChild(im); });
+  const LINEUP = [["camo", 17], ["burg", 34], ["det", 50, 1], ["bhd", 66], ["fleece", 83]];
+  const ITEMS = LINEUP.map(function (a, i) {       // every piece is a two-sided card (front + back) that keeps turning
+    const d = document.createElement("div"); d.className = "uz-it" + (a[2] ? " c" : ""); d.style.left = a[1] + "%";
+    const f = new Image(), b = new Image(); f.src = "lu-" + a[0] + ".webp"; b.src = "lu-" + a[0] + "-b.webp"; b.className = "b"; f.alt = b.alt = ""; f.draggable = b.draggable = false;
+    d.appendChild(f); d.appendChild(b); line.appendChild(d); return { el: d, ph: i * 75 };
+  });
   function ease(x) { return x * x * (3 - 2 * x); }
   function clamp(x) { return Math.max(0, Math.min(1, x)); }
   let going = false, W = 1, H = 1, T = 0, P = 0, Q = 0, tt = 0;
-  const DUR = 10000, OPEN_END = .55;   // the intro plays by itself in 10 seconds
+  const DUR = 6500, OPEN_END = .55;   // the intro plays by itself in 6.5 seconds
   function fit() {   // the word is a little wider than the screen, like the reference
     const sp = wL.firstElementChild; sp.style.fontSize = "100px";
     const w = sp.getBoundingClientRect().width || 1;
@@ -94,6 +102,7 @@ body.uzhome { background: #050505; overflow: hidden; }
     const dt = last ? Math.min(60, now - last) : 16; last = now;
     rot += dt * .0021 + Math.abs(T - (drawStar.pt || 0)) * 60; drawStar.pt = T;
     tt = Math.min(DUR, tt + dt); update(tt / DUR);
+    const ang = now * .075; ITEMS.forEach(function (it) { it.el.style.transform = "translateX(-50%) rotateY(" + (ang + it.ph) + "deg)"; });
     const c = Math.cos(rot), s = Math.sin(rot), tilt = .28 * Math.sin(rot * .6), ct = Math.cos(tilt), st2 = Math.sin(tilt);
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, SW, SHt);
     const sc = SHt / 2.15, ox = SW / 2, oy = SHt / 2;
@@ -135,14 +144,15 @@ body.uzhome { background: #050505; overflow: hidden; }
     T = t;
     const p = P = ease(clamp((t - .14) / (OPEN_END - .14)));           // the door opens
     const q = Q = ease(clamp((t - OPEN_END) / (1 - OPEN_END)));        // then the products come closer
-    const w = W * 1.06 * p + W * .02 * clamp((t - .13) * 40);                        // width of the opening in the middle
-    const l = (W - w) / 2, r = (W + w) / 2;
-    wL.style.clipPath = "polygon(0 0," + l + "px 0," + l + "px 100%,0 100%)";
-    wR.style.clipPath = "polygon(" + r + "px 0,100% 0,100% 100%," + r + "px 100%)";
-    scene.style.clipPath = "inset(0 " + l + "px 0 " + l + "px)";
-    slit.style.opacity = 1 - clamp(p * 3.2);
-    const k = 1 + p * 1.3;
-    cv.style.transform = "scale(" + k + ")"; cv.style.opacity = 1 - clamp((p - .35) / .45);
+    // the word is two doors: they swing open INTO the screen, with the light behind them
+    const th = p * 86, gap = W * (1 - Math.cos(th * Math.PI / 180)) * 1.04;
+    const l = Math.max(0, (W - gap) / 2);
+    wL.style.transform = "perspective(1500px) rotateY(" + th + "deg)"; wR.style.transform = "perspective(1500px) rotateY(" + (-th) + "deg)";
+    wL.style.filter = wR.style.filter = "brightness(" + (1 - .55 * p) + ")";
+    wL.style.opacity = wR.style.opacity = 1 - clamp((p - .96) / .04);
+    scene.style.clipPath = t < .12 ? "inset(0 50% 0 50%)" : "inset(0 " + l + "px 0 " + l + "px)";
+    slit.style.opacity = 0;
+    cv.style.transform = "translateY(" + (-p * H * .30) + "px) scale(" + (1 - p * .55) + ")"; cv.style.opacity = 1;
     line.style.transform = "scale(" + (1 + q * .55) + ")";
     tag.style.opacity = clamp((q - .3) / .5);
     hint.style.opacity = clamp(1 - t * 8);
