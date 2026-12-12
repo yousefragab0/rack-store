@@ -9,9 +9,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
-body.uzhome { background: #050505; }
-.uz { position: relative; height: 450vh; }
-.uz-st { position: sticky; top: var(--nh, 0px); height: calc(100vh - var(--nh, 0px)); overflow: hidden; background: #050505; }
+body.uzhome { background: #050505; overflow: hidden; }
+.uz { position: relative; height: calc(100vh - var(--nh, 0px)); }
+.uz-st { position: relative; height: 100%; overflow: hidden; background: #050505; }
 .uz-scene { position: absolute; inset: 0; z-index: 1; pointer-events: none; clip-path: inset(0 50% 0 50%); will-change: clip-path;
   background: radial-gradient(ellipse 46% 60% at 50% 52%, rgba(255,255,255,.30), rgba(255,255,255,.07) 55%, transparent 78%), #050505; }
 .uz-slit { position: absolute; inset: 0; background: linear-gradient(90deg, #6d6d6d, #d9d9d9 50%, #6d6d6d); will-change: opacity; }
@@ -22,6 +22,8 @@ body.uzhome { background: #050505; }
 .uz-word { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; padding-bottom: 8%; font-family: "Archivo Black", "Arial Black", Impact, sans-serif; font-weight: 900; line-height: 1; letter-spacing: -.02em; white-space: nowrap; pointer-events: none; will-change: clip-path; }
 .uz-word span { display: block; background: linear-gradient(180deg, #e8e6e3 0%, #cfcdca 60%, #b4b2af 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 #uzStar { position: absolute; z-index: 4; left: 50%; top: 50%; pointer-events: none; will-change: transform, opacity; }
+.uz-skip { position: absolute; right: 18px; bottom: 18px; z-index: 7; font: 600 11px "Segoe UI", Helvetica, Arial, sans-serif; letter-spacing: .3em; color: #fff; opacity: .7; text-transform: uppercase; padding: 10px 14px; border: 1px solid rgba(255,255,255,.35); border-radius: 99px; text-decoration: none; }
+.uz-skip:hover { opacity: 1; }
 .uz-hint { position: absolute; left: 0; right: 0; bottom: 4vh; text-align: center; font-size: 12px; letter-spacing: .22em; font-weight: 700; color: #fff; z-index: 6; pointer-events: none; }
 .uz-hint i { display: block; width: 2px; height: 30px; background: #fff; margin: 10px auto 0; animation: uzd 1.4s ease-in-out infinite; transform-origin: top; }
 @keyframes uzd { 0%,100% { transform: scaleY(.3); opacity: .4; } 50% { transform: scaleY(1); opacity: 1; } }
@@ -40,7 +42,7 @@ body.uzhome { background: #050505; }
     <div class="uz-word" id="wL" aria-label="VÆRIX"><span>VÆRIX</span></div>
     <div class="uz-word" id="wR" aria-hidden="true"><span>VÆRIX</span></div>
     <canvas id="uzStar" aria-hidden="true"></canvas>
-    <div class="uz-hint" id="uzHint">SCROLL<i></i></div>
+    <a class="uz-skip" href="shop.html?c=all">Skip</a>
   </div>
 </section>
 <script src="products.js"></script>
@@ -51,14 +53,14 @@ body.uzhome { background: #050505; }
   const uz = document.getElementById("uz"), st = document.getElementById("st");
   const wL = document.getElementById("wL"), wR = document.getElementById("wR");
   const scene = document.getElementById("scene"), slit = document.getElementById("slit"), line = document.getElementById("line"), tag = document.getElementById("uzTag");
-  const cv = document.getElementById("uzStar"), cx = cv.getContext("2d"), hint = document.getElementById("uzHint");
+  const cv = document.getElementById("uzStar"), cx = cv.getContext("2d"), hint = { style: {} };
   // the products that wait behind the door (centre one is the biggest)
   const LINEUP = [["lu-camo.webp", 17], ["lu-burg.webp", 34], ["lu-det.webp", 50, 1], ["lu-bhd.webp", 66], ["lu-fleece.webp", 83]];
   LINEUP.forEach(function (a) { const im = document.createElement("img"); im.src = a[0]; im.alt = ""; im.draggable = false; im.style.left = a[1] + "%"; if (a[2]) im.className = "c"; line.appendChild(im); });
   function ease(x) { return x * x * (3 - 2 * x); }
   function clamp(x) { return Math.max(0, Math.min(1, x)); }
-  let going = false, total = 1, uzTop = 0, W = 1, H = 1, T = 0, P = 0, Q = 0;
-  const OPEN_END = .55;
+  let going = false, W = 1, H = 1, T = 0, P = 0, Q = 0, tt = 0;
+  const DUR = 10000, OPEN_END = .55;   // the intro plays by itself in 10 seconds
   function fit() {   // the word is a little wider than the screen, like the reference
     const sp = wL.firstElementChild; sp.style.fontSize = "100px";
     const w = sp.getBoundingClientRect().width || 1;
@@ -90,7 +92,8 @@ body.uzhome { background: #050505; }
   let rot = 0, last = 0;
   function drawStar(now) {
     const dt = last ? Math.min(60, now - last) : 16; last = now;
-    rot += dt * .0021 + Math.abs(T - drawStar.pt || 0) * 6; drawStar.pt = T;
+    rot += dt * .0021 + Math.abs(T - (drawStar.pt || 0)) * 60; drawStar.pt = T;
+    tt = Math.min(DUR, tt + dt); update(tt / DUR);
     const c = Math.cos(rot), s = Math.sin(rot), tilt = .28 * Math.sin(rot * .6), ct = Math.cos(tilt), st2 = Math.sin(tilt);
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, SW, SHt);
     const sc = SHt / 2.15, ox = SW / 2, oy = SHt / 2;
@@ -125,17 +128,14 @@ body.uzhome { background: #050505; }
   }
   function measure() {
     const nh = document.getElementById("nav").offsetHeight; document.documentElement.style.setProperty("--nh", nh + "px");
-    W = st.clientWidth; H = st.clientHeight; uzTop = uz.offsetTop;
-    total = Math.min(uz.offsetHeight - innerHeight, document.documentElement.scrollHeight - innerHeight - uzTop);
+    W = st.clientWidth; H = st.clientHeight;
     fit(); sizeStar();
   }
-  function update() {
-    const maxS = document.documentElement.scrollHeight - innerHeight;
-    const tot = Math.min(total, maxS - uzTop);
-    const t = clamp((scrollY - uzTop) / tot); T = t;
-    const p = P = ease(clamp((t - .02) / (OPEN_END - .02)));           // the door opens
+  function update(t) {
+    T = t;
+    const p = P = ease(clamp((t - .14) / (OPEN_END - .14)));           // the door opens
     const q = Q = ease(clamp((t - OPEN_END) / (1 - OPEN_END)));        // then the products come closer
-    const w = W * 1.06 * p + W * .02 * clamp(t * 40);                        // width of the opening in the middle
+    const w = W * 1.06 * p + W * .02 * clamp((t - .13) * 40);                        // width of the opening in the middle
     const l = (W - w) / 2, r = (W + w) / 2;
     wL.style.clipPath = "polygon(0 0," + l + "px 0," + l + "px 100%,0 100%)";
     wR.style.clipPath = "polygon(" + r + "px 0,100% 0,100% 100%," + r + "px 100%)";
@@ -146,15 +146,12 @@ body.uzhome { background: #050505; }
     line.style.transform = "scale(" + (1 + q * .55) + ")";
     tag.style.opacity = clamp((q - .3) / .5);
     hint.style.opacity = clamp(1 - t * 8);
-    if ((t >= .985 || scrollY >= maxS - 2 && t > .8) && !going) { going = true; location.replace("shop.html?c=all"); }
+    if (t >= 1 && !going) { going = true; location.replace("shop.html?c=all"); }
   }
-  let tk = false;
-  function onS() { if (!tk) { tk = true; requestAnimationFrame(function () { tk = false; update(); }); } }
-  addEventListener("scroll", onS, { passive: true });
-  addEventListener("load", function () { measure(); update(); });
-  addEventListener("resize", function () { measure(); onS(); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { measure(); update(); });
-  measure(); update(); requestAnimationFrame(drawStar);
+  addEventListener("load", function () { measure(); });
+  addEventListener("resize", function () { measure(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { measure(); });
+  measure(); update(0); requestAnimationFrame(drawStar);
 </script>
 </body>
 </html>
