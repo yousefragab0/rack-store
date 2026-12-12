@@ -6,22 +6,23 @@
 <title>VÆRIX | Streetwear</title>
 <meta name="description" content="VÆRIX streetwear: hoodies, t-shirts and pants. Shipping across Egypt.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
-body.uzhome { background: #f6f4ef; }
-.uz { position: relative; height: 250vh; }
-.uz-st { position: sticky; top: 0; height: 100vh; overflow: hidden; background: #0b0b0b; }
-.uz-title { position: absolute; left: 0; right: 0; top: 11vh; text-align: center; font-family: Anton, Impact, sans-serif; font-size: clamp(44px, 12vw, 150px); line-height: .95; letter-spacing: .06em; color: #111; pointer-events: none; z-index: 0; }
-.uz-title small { display: block; font-family: "Segoe UI", Helvetica, Arial, sans-serif; font-size: 12px; letter-spacing: .3em; font-weight: 600; margin-top: 10px; color: #666; }
-.uz-shop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; z-index: 1; background: #f4f3f7; pointer-events: none; clip-path: polygon(0 0, 0 0, 0 0); will-change: clip-path; }
-.uz-bg { position: absolute; inset: -40px; z-index: 0; background: #0b0b0b url(hero-lj.webp) center / cover; filter: blur(22px) brightness(.55); pointer-events: none; }
-.uz-h { --hw: min(100vw, 105vh); position: absolute; left: 50%; top: 0; z-index: 2; width: var(--hw); aspect-ratio: 864 / 1152; margin-left: calc(var(--hw) / -2); }
-@media (max-aspect-ratio: 1/1) { .uz-h { --hw: max(100vw, 75vh); } }
-.uz-h img.pc { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; pointer-events: none; will-change: transform, opacity, clip-path; backface-visibility: hidden; }
-.uz-sl { position: absolute; z-index: 5; pointer-events: none; padding: 14px; margin: -14px; box-sizing: content-box; -webkit-user-drag: none; user-select: none; will-change: top, opacity; }
-.uz-sub { position: absolute; left: 0; right: 0; top: 100%; margin-top: 2.2vh; text-align: center; font: 300 12px "Segoe UI", Helvetica, Arial, sans-serif; letter-spacing: .5em; color: #444; text-transform: uppercase; pointer-events: none; }
-.uz-hint { position: absolute; left: 0; right: 0; bottom: 4vh; text-align: center; font-size: 12px; letter-spacing: .22em; font-weight: 700; color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.7); z-index: 4; pointer-events: none; }
+body.uzhome { background: #050505; }
+.uz { position: relative; height: 450vh; }
+.uz-st { position: sticky; top: var(--nh, 0px); height: calc(100vh - var(--nh, 0px)); overflow: hidden; background: #050505; }
+.uz-scene { position: absolute; inset: 0; z-index: 1; pointer-events: none; clip-path: inset(0 50% 0 50%); will-change: clip-path;
+  background: radial-gradient(ellipse 46% 60% at 50% 52%, rgba(255,255,255,.30), rgba(255,255,255,.07) 55%, transparent 78%), #050505; }
+.uz-slit { position: absolute; inset: 0; background: linear-gradient(90deg, #6d6d6d, #d9d9d9 50%, #6d6d6d); will-change: opacity; }
+.uz-line { position: absolute; left: 0; right: 0; top: 0; bottom: 0; transform-origin: 50% 62%; will-change: transform; }
+.uz-line img { position: absolute; bottom: 30%; height: min(27vh, 36vw); width: auto; transform: translateX(-50%); user-select: none; -webkit-user-drag: none; filter: drop-shadow(0 22px 26px rgba(0,0,0,.65)); }
+.uz-line img.c { height: min(40vh, 52vw); bottom: 27%; }
+.uz-tag { position: absolute; left: 0; right: 0; bottom: 9%; text-align: center; z-index: 1; font: 600 12px "Segoe UI", Helvetica, Arial, sans-serif; letter-spacing: .5em; color: #fff; text-transform: uppercase; opacity: 0; pointer-events: none; }
+.uz-word { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; padding-bottom: 8%; font-family: "Archivo Black", "Arial Black", Impact, sans-serif; font-weight: 900; line-height: 1; letter-spacing: -.02em; white-space: nowrap; pointer-events: none; will-change: clip-path; }
+.uz-word span { display: block; background: linear-gradient(180deg, #e8e6e3 0%, #cfcdca 60%, #b4b2af 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#uzStar { position: absolute; z-index: 4; left: 50%; top: 50%; pointer-events: none; will-change: transform, opacity; }
+.uz-hint { position: absolute; left: 0; right: 0; bottom: 4vh; text-align: center; font-size: 12px; letter-spacing: .22em; font-weight: 700; color: #fff; z-index: 6; pointer-events: none; }
 .uz-hint i { display: block; width: 2px; height: 30px; background: #fff; margin: 10px auto 0; animation: uzd 1.4s ease-in-out infinite; transform-origin: top; }
 @keyframes uzd { 0%,100% { transform: scaleY(.3); opacity: .4; } 50% { transform: scaleY(1); opacity: 1; } }
 </style>
@@ -30,19 +31,16 @@ body.uzhome { background: #f6f4ef; }
 <div id="announce"></div>
 <div id="nav"></div>
 <section class="uz" id="uz">
-  <div class="uz-st">
-    <div class="uz-bg"></div>
-    <div class="uz-title" id="uzTitle" style="display:none"></div>
-    <img class="uz-shop" id="uzShop" alt="" draggable="false">
-    <div class="uz-h" id="uzH" role="img" aria-label="Leather jacket">
-      <img class="pc" id="pLow" src="hero-lj.webp" alt="" draggable="false">
-      <img class="pc" id="pL" src="hero-lj.webp" alt="" draggable="false">
-      <img class="pc" id="pR" src="hero-lj.webp" alt="" draggable="false">
-      <svg id="jS" style="position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none"><line id="eL" stroke="#c5c8ce" stroke-linecap="butt"/><line id="eR" stroke="#c5c8ce" stroke-linecap="butt"/></svg>
-      <div class="uz-sub" id="uzSub" style="display:none">New Collection</div>
-       <img class="uz-sl" id="uzSl" src="hero-slider.webp" alt="Pull the zipper" draggable="false">
+  <div class="uz-st" id="st">
+    <div class="uz-scene" id="scene">
+      <div class="uz-slit" id="slit"></div>
+      <div class="uz-line" id="line"></div>
+      <div class="uz-tag" id="uzTag">New Collection</div>
     </div>
-    <div class="uz-hint" id="uzHint">SCROLL TO UNZIP<i></i></div>
+    <div class="uz-word" id="wL" aria-label="VÆRIX"><span>VÆRIX</span></div>
+    <div class="uz-word" id="wR" aria-hidden="true"><span>VÆRIX</span></div>
+    <canvas id="uzStar" aria-hidden="true"></canvas>
+    <div class="uz-hint" id="uzHint">SCROLL<i></i></div>
   </div>
 </section>
 <script src="products.js"></script>
@@ -50,61 +48,113 @@ body.uzhome { background: #f6f4ef; }
 <script src="cart.js"></script>
 <script>
   buildChrome("");
-  document.getElementById("uz").style.marginTop = -document.getElementById("nav").offsetHeight + "px";   // the jacket starts at the very top, under the menu
-  document.getElementById("uzShop").src = innerWidth > 900 ? "shop-preview-d.jpg" : "shop-preview-m.jpg";
-  const uz = document.getElementById("uz"), H = document.getElementById("uzH");
-  const pLow = document.getElementById("pLow"), pL = document.getElementById("pL"), pR = document.getElementById("pR");
-  const subE = document.getElementById("uzSub"), eL = document.getElementById("eL"), eR = document.getElementById("eR"), sl = document.getElementById("uzSl"), shop = document.getElementById("uzShop");
-  const hint = document.getElementById("uzHint"), ttl = document.getElementById("uzTitle");
-  // picture is 864 x 1152: zipper x = 432, the opening starts under the collar at y = 248, the slider starts at y = 418 and runs down to y = 1080
-  const IW = 864, IH = 1152, ZX = 432, Y0 = 248, S0 = 300, Y1 = 1080;
-  const OPEN_END = .8;
+  const uz = document.getElementById("uz"), st = document.getElementById("st");
+  const wL = document.getElementById("wL"), wR = document.getElementById("wR");
+  const scene = document.getElementById("scene"), slit = document.getElementById("slit"), line = document.getElementById("line"), tag = document.getElementById("uzTag");
+  const cv = document.getElementById("uzStar"), cx = cv.getContext("2d"), hint = document.getElementById("uzHint");
+  // the products that wait behind the door (centre one is the biggest)
+  const LINEUP = [["lu-camo.webp", 17], ["lu-burg.webp", 34], ["lu-det.webp", 50, 1], ["lu-bhd.webp", 66], ["lu-fleece.webp", 83]];
+  LINEUP.forEach(function (a) { const im = document.createElement("img"); im.src = a[0]; im.alt = ""; im.draggable = false; im.style.left = a[1] + "%"; if (a[2]) im.className = "c"; line.appendChild(im); });
   function ease(x) { return x * x * (3 - 2 * x); }
   function clamp(x) { return Math.max(0, Math.min(1, x)); }
-  let going = false, total = 1, HW = 1, HL = 0, HT = 0, uzTop = 0;
-  function measure() { total = Math.min(uz.offsetHeight - innerHeight, document.documentElement.scrollHeight - innerHeight - uz.offsetTop); HW = H.offsetWidth; HL = H.offsetLeft; HT = H.offsetTop; uzTop = uz.offsetTop; }
+  let going = false, total = 1, uzTop = 0, W = 1, H = 1, T = 0, P = 0, Q = 0;
+  const OPEN_END = .55;
+  function fit() {   // the word is a little wider than the screen, like the reference
+    const sp = wL.firstElementChild; sp.style.fontSize = "100px";
+    const w = sp.getBoundingClientRect().width || 1;
+    const fs = Math.min(100 * (innerWidth < innerHeight ? 1.4 : 1.06) * innerWidth / w, innerHeight * .62);
+    wL.style.fontSize = wR.style.fontSize = fs + "px"; sp.style.fontSize = "";
+  }
+  // ---- the chrome star: a spiky 3D shape that turns, glitches, and melts when the door opens
+  const SH = [[0,-1,0],[0,1,0]];
+  const faces = [];
+  (function build() {
+    function spindle(axis, len, r) {   // two-tipped spike along one axis with a 4-sided waist
+      const a = axis === "y" ? [0, -len, 0] : axis === "x" ? [-len, 0, 0] : [0, 0, -len];
+      const b = axis === "y" ? [0, len, 0] : axis === "x" ? [len, 0, 0] : [0, 0, len];
+      const ring = [];
+      for (let i = 0; i < 4; i++) { const c = Math.cos(i * Math.PI / 2) * r, d = Math.sin(i * Math.PI / 2) * r;
+        ring.push(axis === "y" ? [c, 0, d] : axis === "x" ? [0, c, d] : [c, d, 0]); }
+      for (let i = 0; i < 4; i++) { const u = ring[i], v = ring[(i + 1) % 4]; faces.push([a, u, v]); faces.push([b, v, u]); }
+    }
+    spindle("y", 1, .14); spindle("x", .46, .07); spindle("z", .46, .07);
+  })();
+  const LIGHTS = [[-.5, -.6, .8], [.8, .2, .5], [0, 1, .3]].map(function (v) { const m = Math.hypot(v[0], v[1], v[2]); return [v[0] / m, v[1] / m, v[2] / m]; });
+  let SW = 100, SHt = 300, dpr = 1;
+  function sizeStar() {
+    dpr = Math.min(2, devicePixelRatio || 1); SHt = Math.round(H * .66); SW = Math.round(SHt * .5);
+    cv.width = SW * dpr; cv.height = SHt * dpr; cv.style.width = SW + "px"; cv.style.height = SHt + "px";
+    cv.style.marginLeft = -SW / 2 + "px"; cv.style.marginTop = -SHt / 2 + "px";
+  }
+  const tmp = document.createElement("canvas"), tx = tmp.getContext("2d");
+  let rot = 0, last = 0;
+  function drawStar(now) {
+    const dt = last ? Math.min(60, now - last) : 16; last = now;
+    rot += dt * .0021 + Math.abs(T - drawStar.pt || 0) * 6; drawStar.pt = T;
+    const c = Math.cos(rot), s = Math.sin(rot), tilt = .28 * Math.sin(rot * .6), ct = Math.cos(tilt), st2 = Math.sin(tilt);
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, SW, SHt);
+    const sc = SHt / 2.15, ox = SW / 2, oy = SHt / 2;
+    const out = faces.map(function (f) {
+      const pts = f.map(function (v) {      // turn about the vertical axis, then tilt a little
+        let x = v[0] * c + v[2] * s, z = -v[0] * s + v[2] * c, y = v[1];
+        const y2 = y * ct - z * st2, z2 = y * st2 + z * ct; return [x, y2, z2];
+      });
+      const u = [pts[1][0] - pts[0][0], pts[1][1] - pts[0][1], pts[1][2] - pts[0][2]], w = [pts[2][0] - pts[0][0], pts[2][1] - pts[0][1], pts[2][2] - pts[0][2]];
+      let n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; const m = Math.hypot(n[0], n[1], n[2]) || 1; n = [n[0] / m, n[1] / m, n[2] / m];
+      const cen = [(pts[0][0] + pts[1][0] + pts[2][0]) / 3, (pts[0][1] + pts[1][1] + pts[2][1]) / 3, (pts[0][2] + pts[1][2] + pts[2][2]) / 3];
+      if (n[0] * cen[0] + n[1] * cen[1] + n[2] * cen[2] < 0) n = [-n[0], -n[1], -n[2]];
+      let v = 0; LIGHTS.forEach(function (L, i) { const d = Math.max(0, n[0] * L[0] + n[1] * L[1] + n[2] * L[2]); v += Math.pow(d, i === 2 ? 3 : 2.2) * (i === 0 ? 1.15 : .8); });
+      return { pts: pts, z: cen[2], g: Math.round(6 + 245 * Math.pow(clamp(v * 1.25), .55) * (Math.abs(n[0]) > .6 ? .35 : 1)) };
+    }).sort(function (a, b) { return a.z - b.z; });
+    out.forEach(function (f) {
+      if (f.pts.every(function (p) { return false; })) return;
+      cx.beginPath();
+      f.pts.forEach(function (p, i) { const X = ox + p[0] * sc, Y = oy + p[1] * sc; if (i) cx.lineTo(X, Y); else cx.moveTo(X, Y); });
+      cx.closePath();
+      const gr = cx.createLinearGradient(0, oy - sc, 0, oy + sc); gr.addColorStop(0, "rgb(" + Math.round(f.g * .55) + "," + Math.round(f.g * .55) + "," + Math.round(f.g * .6) + ")"); gr.addColorStop(.5, "rgb(" + f.g + "," + f.g + "," + f.g + ")"); gr.addColorStop(1, "rgb(" + Math.round(f.g * .7) + "," + Math.round(f.g * .7) + "," + Math.round(f.g * .75) + ")");
+      cx.fillStyle = gr; cx.fill(); cx.strokeStyle = "rgba(255,255,255,.5)"; cx.lineWidth = 1; cx.stroke();
+    });
+    // glitch: a few horizontal strips jump sideways
+    if (Math.random() < .35 + P * .4) {
+      tmp.width = cv.width; tmp.height = cv.height; tx.drawImage(cv, 0, 0);
+      const n = 2 + (Math.random() * 3 | 0);
+      for (let i = 0; i < n; i++) { const y = Math.random() * cv.height, h = (6 + Math.random() * 40) * dpr, dx = (Math.random() - .5) * 26 * dpr;
+        cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, y, cv.width, h); cx.drawImage(tmp, 0, y, cv.width, h, dx, y, cv.width, h); }
+    }
+    requestAnimationFrame(drawStar);
+  }
+  function measure() {
+    const nh = document.getElementById("nav").offsetHeight; document.documentElement.style.setProperty("--nh", nh + "px");
+    W = st.clientWidth; H = st.clientHeight; uzTop = uz.offsetTop;
+    total = Math.min(uz.offsetHeight - innerHeight, document.documentElement.scrollHeight - innerHeight - uzTop);
+    fit(); sizeStar();
+  }
   function update() {
     const maxS = document.documentElement.scrollHeight - innerHeight;
     const tot = Math.min(total, maxS - uzTop);
-    const t = clamp((scrollY - uzTop) / tot);
-    const p = clamp(t / OPEN_END);                       // the slider travels from the start of the zipper to its end
-    const q = ease(clamp((t - OPEN_END) / (1 - OPEN_END)));  // then the hoodie finishes opening and lets go
-    const s = HW / IW;                        // picture px -> screen px
-    const sy = S0 + (Y1 - S0) * p;                       // slider position, picture px
-    // the picture fills the whole screen and slides up so that the slider stays in view
-    HT = Math.min(0, Math.max(innerHeight - IH * s, innerHeight * .46 - sy * s)); H.style.top = HT + "px";
-    const syP = sy / IH * 100, zxP = ZX / IW * 100;
-    const ax = ZX * s, ay = sy * s;
-    // the opening: a narrow V with its tip at the slider, widening up to the top (no swinging)
-    // the zipper opens only from the collar down: the hood above stays whole
-    const gTop = 34 + 300 * ease(p) + q * 130;
-    const lx = (ZX - gTop) * s, rx = (ZX + gTop) * s, y0 = Y0 * s;
-    pLow.style.display = "none";
-    pL.style.clipPath = "polygon(0 0," + (ax + .6) + "px 0," + (ax + .6) + "px " + y0 + "px," + lx + "px " + y0 + "px," + ax + "px " + ay + "px," + ax + "px 100%,0 100%)";
-    pR.style.clipPath = "polygon(" + (ax - .6) + "px 0,100% 0,100% 100%," + ax + "px 100%," + ax + "px " + ay + "px," + rx + "px " + y0 + "px," + (ax - .6) + "px " + y0 + "px)";
-    pL.style.transform = "translateX(" + (-q * 60) + "vw)"; pR.style.transform = "translateX(" + (q * 60) + "vw)";
-    pL.style.opacity = pR.style.opacity = 1 - clamp((q - .5) / .5);
-    eL.setAttribute("x1", lx); eL.setAttribute("y1", y0); eL.setAttribute("x2", ax); eL.setAttribute("y2", ay);
-    eR.setAttribute("x1", rx); eR.setAttribute("y1", y0); eR.setAttribute("x2", ax); eR.setAttribute("y2", ay);
-    eL.setAttribute("stroke-width", 3 * s); eR.setAttribute("stroke-width", 3 * s);
-    eL.setAttribute("stroke-dasharray", 5 * s + " " + 4 * s); eR.setAttribute("stroke-dasharray", 5 * s + " " + 4 * s);
-    eL.style.opacity = eR.style.opacity = t <= 0.001 ? 0 : 1 - clamp(q * 3);
-    eL.style.transform = "translateX(" + (-q * 60) + "vw)"; eR.style.transform = "translateX(" + (q * 60) + "vw)";
-    // the real slider follows the zipper
-    sl.style.width = 38 * s + "px"; sl.style.height = 78 * s + "px";
-    sl.style.left = (ax - 22 * s) + "px"; sl.style.top = (ay - 6 * s) + "px";
-    sl.style.opacity = 1 - clamp(q * 3);
-    hint.style.opacity = subE.style.opacity = clamp(1 - t * 8); ttl.style.opacity = clamp(1 - t * 2.2);
-    // the shop shows only through the opening, then everywhere
-    if (t <= 0.001) shop.style.clipPath = "polygon(0 0,0 0,0 0)";
-    else if (q > 0) shop.style.clipPath = "none";
-    else shop.style.clipPath = "polygon(" + (HL + lx) + "px " + (HT + y0) + "px," + (HL + ax) + "px " + (HT + ay) + "px," + (HL + rx) + "px " + (HT + y0) + "px)";
+    const t = clamp((scrollY - uzTop) / tot); T = t;
+    const p = P = ease(clamp((t - .02) / (OPEN_END - .02)));           // the door opens
+    const q = Q = ease(clamp((t - OPEN_END) / (1 - OPEN_END)));        // then the products come closer
+    const w = W * 1.06 * p + W * .02 * clamp(t * 40);                        // width of the opening in the middle
+    const l = (W - w) / 2, r = (W + w) / 2;
+    wL.style.clipPath = "polygon(0 0," + l + "px 0," + l + "px 100%,0 100%)";
+    wR.style.clipPath = "polygon(" + r + "px 0,100% 0,100% 100%," + r + "px 100%)";
+    scene.style.clipPath = "inset(0 " + l + "px 0 " + l + "px)";
+    slit.style.opacity = 1 - clamp(p * 3.2);
+    const k = 1 + p * 1.3;
+    cv.style.transform = "scale(" + k + ")"; cv.style.opacity = 1 - clamp((p - .35) / .45);
+    line.style.transform = "scale(" + (1 + q * .55) + ")";
+    tag.style.opacity = clamp((q - .3) / .5);
+    hint.style.opacity = clamp(1 - t * 8);
     if ((t >= .985 || scrollY >= maxS - 2 && t > .8) && !going) { going = true; location.replace("shop.html?c=all"); }
   }
   let tk = false;
   function onS() { if (!tk) { tk = true; requestAnimationFrame(function () { tk = false; update(); }); } }
-  addEventListener("scroll", onS, { passive: true }); addEventListener("load", function () { measure(); update(); }); addEventListener("resize", function () { measure(); onS(); });
-  measure(); update();
+  addEventListener("scroll", onS, { passive: true });
+  addEventListener("load", function () { measure(); update(); });
+  addEventListener("resize", function () { measure(); onS(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { measure(); update(); });
+  measure(); update(); requestAnimationFrame(drawStar);
 </script>
 </body>
 </html>
