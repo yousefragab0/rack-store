@@ -161,7 +161,7 @@
   const byId = function (id) { return products.find(function (x) { return x.id === id; }); };
   const isBot = function (p) { return p.type === "pants"; };
   const worn = function (c) { return !!(c && (c.mq || c.look)); };
-  let mqView = "f";
+  let mqView = "f", mqHas = false;
   const cutOf = function (c) { return c && c.look ? "w-" + c.look.replace(/^look-/, "").replace(/\.jpg$/, ".webp") : ""; };
   const g = function (id) { return document.getElementById(id); };
   function mqSave() {
@@ -202,7 +202,7 @@
     g("mqBase").style.display = fullSrc ? "none" : "block";
     setLay("mqBot", fullSrc ? "" : (MQ.bot ? cutOf(bc) : ""));
     setLay("mqTop", fullSrc ? "" : (MQ.top ? cutOf(tc) : ""));
-    g("mqTurn").hidden = !sc;
+    mqHas = !!sc;
     if (sc) ["f", "b", "l", "r"].forEach(function (v) { const o = mqScene(tc, bc, v); new Image().src = o.base; if (o.over) new Image().src = o.over; });
     const w = g("mqWear"); w.innerHTML = "";
     [["Top", "top"], ["Bottom", "bot"]].forEach(function (s) {
@@ -221,7 +221,7 @@
   }
   function dressRack(p, k) {
     sel = { p: p, c: k };
-    cancelAnimationFrame(mqAnim); mqAng = 0; mqView = "f"; ["mqFull", "mqOver"].forEach(function (id) { g(id).style.transform = ""; });
+    cancelAnimationFrame(mqAnim); mqBusy = false; mqAng = 0; mqView = "f"; ["mqFull", "mqOver"].forEach(function (id) { g(id).style.transform = ""; });
     if (worn(p.colors[k])) {
       const nw = !!p.colors[k].mq, other = isBot(p) ? MQ.top : MQ.bot;   // the old and the new mannequin photos do not mix
       if (other && !!other.p.colors[other.c].mq !== nw) { if (isBot(p)) MQ.top = null; else MQ.bot = null; }
@@ -255,7 +255,7 @@
     });
   })();
   // ---- turn the mannequin: drag it, or tap Turn (the photos are flat, so it turns like a card in 3D) ----
-  let mqAng = 0, mqAnim = 0;
+  let mqAng = 0, mqAnim = 0, mqBusy = false, mqDown = false, mqIdle = 0;
   const mqQuad = function () { return !!((MQ.top && !MQ.bot && MQ.top.p.colors[MQ.top.c].side) || (MQ.bot && !MQ.top && MQ.bot.p.colors[MQ.bot.c].side)); };   // photos from the sides too
   function mqSetAng(a) {
     mqAng = ((a % 360) + 360) % 360;
@@ -272,33 +272,42 @@
     ["mqFull", "mqOver"].forEach(function (id) { g(id).style.transform = "perspective(900px) rotateY(" + rot.toFixed(1) + "deg)"; });
   }
   function mqFollow() {   // the mannequin turns with the product picture
-    if (g("mqTurn").hidden || mqView === "l" || mqView === "r") return;
+    if (!mqHas || mqView === "l" || mqView === "r") return;
     const want = pview === "back" ? 180 : 0, cur = mqView === "b" ? 180 : 0;
     if (cur === want) return;
     mqGo(want + 360 * Math.round((mqAng - want) / 360), 480);
   }
   function mqGo(to, ms) {
-    cancelAnimationFrame(mqAnim);
+    cancelAnimationFrame(mqAnim); mqBusy = true;
     const from = mqAng, t0 = performance.now();
     (function step(t) {
       const k = Math.min(1, (t - t0) / ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
       mqSetAng(from + (to - from) * e);
-      if (k < 1) mqAnim = requestAnimationFrame(step);
+      if (k < 1) mqAnim = requestAnimationFrame(step); else mqBusy = false;
     })(t0);
   }
-  g("mqTurn").onclick = function () { const st = mqQuad() ? 90 : 180; mqGo(Math.round(mqAng / st) * st + st, 520); };
   (function () {
     const box = g("mq"); let down = false, x0 = 0, a0 = 0;
     box.addEventListener("pointerdown", function (ev) {
-      if (g("mqTurn").hidden || ev.target.closest("button")) return;
-      cancelAnimationFrame(mqAnim); down = true; x0 = ev.clientX; a0 = mqAng; try { box.setPointerCapture(ev.pointerId); } catch (e) {}
+      if (!mqHas || ev.target.closest("button")) return;
+      cancelAnimationFrame(mqAnim); mqBusy = false; mqDown = true; down = true; x0 = ev.clientX; a0 = mqAng; try { box.setPointerCapture(ev.pointerId); } catch (e) {}
     });
     box.addEventListener("pointermove", function (ev) { if (down) mqSetAng(a0 - (ev.clientX - x0) * 0.9); });
     const up = function () {
-      if (!down) return; down = false;
-      const st = mqQuad() ? 90 : 180; mqGo(Math.round(mqAng / st) * st, 320);
+      if (!down) return; down = false; mqDown = false; mqIdle = performance.now() + 900;   // keeps turning on its own a moment after you let go
     };
     box.addEventListener("pointerup", up); box.addEventListener("pointercancel", up);
+  })();
+  // it turns by itself all the time (like a video); drag it and it follows your finger; it waits while a product is open
+  (function () {
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let last = performance.now();
+    function tick(t) {
+      const dt = Math.min(64, t - last); last = t;
+      if (mqHas && !mqDown && !mqBusy && t > mqIdle && (typeof pov === "undefined" || pov.hidden)) mqSetAng(mqAng + dt * 0.045);
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
   })();
   mqLoad(); mqBody(); mqRender();
 
