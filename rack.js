@@ -255,7 +255,7 @@
     });
   })();
   // ---- turn the mannequin: drag it, or tap Turn (the photos are flat, so it turns like a card in 3D) ----
-  let mqAng = 0, mqAnim = 0, mqBusy = false, mqDown = false, mqIdle = 0;
+  let mqAng = 0, mqAnim = 0, mqBusy = false, mqDown = false, mqIdle = 0, mqDir = 1;
   const mqQuad = function () { return !!((MQ.top && !MQ.bot && MQ.top.p.colors[MQ.top.c].side) || (MQ.bot && !MQ.top && MQ.bot.p.colors[MQ.bot.c].side)); };   // photos from the sides too
   function mqSetAng(a) {
     mqAng = ((a % 360) + 360) % 360;
@@ -264,7 +264,7 @@
     else { const back = mqAng > 90 && mqAng < 270; view = back ? "b" : "f"; rot = back ? mqAng - 180 : (mqAng > 270 ? mqAng - 360 : mqAng); }
     if (view !== mqView) {
       mqView = view; mqRender();
-      if (typeof pov !== "undefined" && !pov.hidden && (view === "f" || view === "b")) {   // and the product picture turns with the mannequin
+      if (mqDown && typeof pov !== "undefined" && !pov.hidden && (view === "f" || view === "b")) {   // and the product picture turns with the mannequin
         const pv = view === "b" ? "back" : "front";
         if (pv !== pview && hasBack(entries[pi].p, entries[pi].c)) { pview = pv; povRender(); }
       }
@@ -298,13 +298,17 @@
     };
     box.addEventListener("pointerup", up); box.addEventListener("pointercancel", up);
   })();
-  // it turns by itself all the time (like a video); drag it and it follows your finger; it waits while a product is open
+  // it turns by itself all the time (like a video); drag it and it follows your finger; it keeps swinging 180 degrees even while a product is open
   (function () {
     if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let last = performance.now();
     function tick(t) {
       const dt = Math.min(64, t - last); last = t;
-      if (mqHas && !mqDown && !mqBusy && t > mqIdle && (typeof pov === "undefined" || pov.hidden)) mqSetAng(mqAng + dt * 0.045);
+      if (mqHas && !mqDown && !mqBusy && t > mqIdle) {   // swings 180 degrees: front -> back -> front, slower near the ends
+        const step = dt * 0.07 * (0.3 + 0.7 * Math.sin(Math.PI * Math.min(180, mqAng) / 180));
+        if (mqAng > 180) mqSetAng(mqAng + step);
+        else { let n = mqAng + mqDir * step; if (n >= 180) { n = 180; mqDir = -1; } else if (n <= 0) { n = 0; mqDir = 1; } mqSetAng(n); }
+      }
       requestAnimationFrame(tick);
     }
     requestAnimationFrame(tick);
