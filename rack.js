@@ -305,7 +305,7 @@
     let last = performance.now();
     function tick(t) {
       const dt = Math.min(64, t - last); last = t;
-      if (mqHas && !mqDown && !mqBusy && t > mqIdle) mqSetAng(mqAng - dt * 0.05);
+      if (mqHas && !mqDown && !mqBusy && t > mqIdle) mqSetAng(mqAng - dt * 0.03);
       requestAnimationFrame(tick);
     }
     requestAnimationFrame(tick);
