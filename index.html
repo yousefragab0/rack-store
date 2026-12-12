@@ -57,7 +57,7 @@ body.uzhome { background: #050505; overflow: hidden; }
   function ease(x) { return x * x * (3 - 2 * x); }
   function clamp(x) { return Math.max(0, Math.min(1, x)); }
   let going = false, W = 1, H = 1, T = 0, P = 0, Q = 0, tt = 0;
-  const DUR = 6500, OPEN_END = .85;   // the intro plays by itself in 6.5 seconds
+  const DUR = 4200, OPEN_END = .85;   // the intro plays by itself in 6.5 seconds
   function fit() {   // the word is a little wider than the screen, like the reference
     const sp = wL.firstElementChild; sp.style.fontSize = "100px";
     const w = sp.getBoundingClientRect().width || 1;
