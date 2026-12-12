@@ -161,6 +161,7 @@
   const byId = function (id) { return products.find(function (x) { return x.id === id; }); };
   const isBot = function (p) { return p.type === "pants"; };
   const worn = function (c) { return !!(c && (c.mq || c.look)); };
+  const MQL = ["mqFull", "mqFull2", "mqOver", "mqOver2"];
   let mqView = "f", mqHas = false, mqLastPv = "front";
   const cutOf = function (c) { return c && c.look ? "w-" + c.look.replace(/^look-/, "").replace(/\.jpg$/, ".webp") : ""; };
   const g = function (id) { return document.getElementById(id); };
@@ -187,11 +188,31 @@
     const sy = H / 175, bmi = W / Math.pow(H / 100, 2), wf = Math.max(0.78, Math.min(1.5, 1 + (bmi - 22.5) * 0.04)) * Math.pow(sy, 0.6);
     g("mqIn").style.transform = "scale(" + wf.toFixed(3) + "," + sy.toFixed(3) + ")";
   }
+  // the two big layers (mqFull, mqOver) have a twin each: a new photo fades in over the old one instead of popping
+  const FADE = { mqFull: 1, mqOver: 1 };
   function setLay(id, src) {
+    if (FADE[id]) return fadeLay(id, src);
     const im = g(id);
     if (!src) { im.removeAttribute("src"); im.style.display = "none"; return; }
     if (im.getAttribute("src") !== src) im.src = src;
     im.style.display = "block";
+  }
+  function fadeLay(id, src) {
+    const a = g(id), b = g(id + "2"), front = a.dataset.f === "2" ? b : a, back = front === a ? b : a;
+    if (!src) { [a, b].forEach(function (e) { e.removeAttribute("src"); e.style.display = "none"; e.style.opacity = ""; }); return; }
+    if (front.getAttribute("src") === src && front.style.display === "block") return;
+    if (front.style.display !== "block") {   // nothing on screen yet: just show it
+      front.src = src; front.style.display = "block"; front.style.transition = "none"; front.style.opacity = "1"; back.style.display = "none"; return;
+    }
+    back.style.transition = "none"; back.style.opacity = "0"; back.style.display = "block"; back.src = src;
+    a.dataset.f = back === b ? "2" : "1";
+    const go = function () {
+      if ((a.dataset.f === "2" ? b : a) !== back) return;   // a newer photo already took over
+      back.style.transition = "opacity .12s linear"; back.style.opacity = "1";
+      front.style.transition = "opacity .12s linear"; front.style.opacity = "0";
+      setTimeout(function () { if (front !== (a.dataset.f === "2" ? b : a)) front.style.display = "none"; }, 170);
+    };
+    if (back.decode) back.decode().then(go, go); else back.onload = go;
   }
   function mqRender() {
     const tc = MQ.top ? MQ.top.p.colors[MQ.top.c] : null, bc = MQ.bot ? MQ.bot.p.colors[MQ.bot.c] : null;
@@ -221,7 +242,7 @@
   }
   function dressRack(p, k) {
     sel = { p: p, c: k };
-    cancelAnimationFrame(mqAnim); mqBusy = false; mqAng = 0; mqView = "f"; ["mqFull", "mqOver"].forEach(function (id) { g(id).style.transform = ""; });
+    cancelAnimationFrame(mqAnim); mqBusy = false; mqAng = 0; mqView = "f"; MQL.forEach(function (id) { g(id).style.transform = ""; });
     if (worn(p.colors[k])) {
       const nw = !!p.colors[k].mq, other = isBot(p) ? MQ.top : MQ.bot;   // the old and the new mannequin photos do not mix
       if (other && !!other.p.colors[other.c].mq !== nw) { if (isBot(p)) MQ.top = null; else MQ.bot = null; }
@@ -260,7 +281,7 @@
   function mqSetAng(a) {
     mqAng = ((a % 360) + 360) % 360;
     let view, rot;
-    if (mqQuad()) { const q = Math.round(mqAng / 90); view = ["f", "l", "b", "r"][q % 4]; rot = (mqAng - q * 90) * 0.8; }
+    if (mqQuad()) { const q = Math.round(mqAng / 90); view = ["f", "l", "b", "r"][q % 4]; rot = (mqAng - q * 90) * 0.5; }
     else { const back = mqAng > 90 && mqAng < 270; view = back ? "b" : "f"; rot = back ? mqAng - 180 : (mqAng > 270 ? mqAng - 360 : mqAng); }
     if (view !== mqView) {
       mqView = view; mqRender();
@@ -269,7 +290,7 @@
         if (pv !== pview && hasBack(entries[pi].p, entries[pi].c)) { pview = pv; povRender(); }
       }
     }
-    ["mqFull", "mqOver"].forEach(function (id) { g(id).style.transform = "perspective(900px) rotateY(" + rot.toFixed(1) + "deg)"; });
+    MQL.forEach(function (id) { g(id).style.transform = "perspective(900px) rotateY(" + rot.toFixed(1) + "deg)"; });
   }
   function mqFollow() {   // the mannequin turns with the product picture
     if (!mqHas || pview === mqLastPv) return; mqLastPv = pview;   // only when the Front/Back of the product changes, so the mannequin never snaps while it turns
