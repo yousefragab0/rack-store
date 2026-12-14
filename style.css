@@ -778,3 +778,69 @@ body.cartpg .line.sel { border-color: #111; box-shadow: 0 0 0 1px #111; }
 .pov-dots button { padding: 4px 2px; border: 0; border-bottom: 2px solid transparent; background: none; color: #9a9aa2; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; cursor: pointer; }
 .pov-dots button.on { color: #111; border-bottom-color: #111; }
 .pov-art img { transition: opacity .25s; }
+
+/* v120 super dark & gold */
+:root { --bg: #050505; --tx: #f2ead6; --mut: #8f866f; --ac: #d4af37; --line: #2b2412; --card: #0f0e0a; --gold: #d4af37; --gold2: #f1d98a; --gold3: #9b7b1e; }
+html, html:has(body.cartpg), html:has(body.shop) { background: #050505; }
+body.shop, body.cartpg, body.home { --bg: #050505; --tx: #f2ead6; --mut: #8f866f; --line: #2b2412; --card: #0f0e0a; color: var(--tx);
+  background: radial-gradient(ellipse 90% 60% at 50% 0%, #1b1608 0%, #0a0904 45%, #030303 100%) fixed; }
+#announce { background: linear-gradient(90deg, #8a6d17, #d4af37 35%, #f1d98a 50%, #d4af37 65%, #8a6d17); color: #0a0a0a; }
+body.shop #nav, body.cartpg #nav { background: rgba(5,5,4,.92); border-bottom: 1px solid #2b2412; color: var(--tx); backdrop-filter: blur(8px); }
+body.shop #nav a, body.shop #nav .links a, body.cartpg #nav a { color: #9d9378; }
+body.shop #nav .links a:hover, body.cartpg #nav .links a:hover { color: var(--gold2); }
+body.shop #nav .links a.on, body.cartpg #nav .links a.on { color: var(--gold); border-color: var(--gold); }
+.logo, body.shop #footer .logo { color: var(--gold); background: linear-gradient(180deg, #f6e3a1, #c9a227 60%, #8a6d17); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+body.shop #nav .soc a, body.cartpg #nav .soc a, body.shop #footer .soc a { background: #17130a; color: var(--gold); border: 1px solid #2b2412; }
+body.shop #nav .soc a:hover, body.cartpg #nav .soc a:hover { background: var(--gold); color: #0a0a0a; }
+body.shop #nav .cartlink, body.shop #nav svg, body.cartpg #nav svg, body.cartpg #nav .cartlink { color: var(--gold); }
+#cartBadge { background: var(--gold); color: #0a0a0a; }
+body.shop .coll { color: var(--gold); } body.shop .coll i { background: var(--gold); }
+body.shop .coll b, body.shop .coll span { color: var(--gold2); }
+body.shop .hint { color: #7d745e; }
+body.shop .arrows button { background: #0f0e0a; border: 1px solid #3a3015; color: var(--gold); }
+body.shop .arrows button:hover { background: var(--gold); color: #0a0a0a; }
+body.shop .tabs a { background: #0f0e0a; border-color: #2b2412; color: #9d9378; }
+body.shop .tabs a:hover { color: var(--gold2); border-color: var(--gold3); }
+body.shop .tabs a.on { background: var(--gold); color: #0a0a0a; border-color: var(--gold); }
+body.shop #footer { border-top: 1px solid #2b2412; color: #7d745e; }
+.rail { background: linear-gradient(#d9b44a, #8a6d17 60%, #3a2e0a) !important; box-shadow: 0 6px 18px rgba(212,175,55,.18) !important; }
+.ptag .card-t { background: linear-gradient(180deg, #f1d98a, #c9a227); color: #0a0a0a; }
+.ptag .str { background: #b8962f; }
+.rtag { background: linear-gradient(180deg, #f1d98a, #c9a227) !important; color: #0a0a0a !important; }
+body.shop .item.sel .rtag { background: #fff3c4 !important; color: #0a0a0a !important; box-shadow: 0 0 14px rgba(241,217,138,.7); }
+.fq-info, .fq-info * { color: var(--tx); }
+.fq-info small, .sugg { color: #8f866f; } .sugg b { color: var(--gold); }
+.wearing button, .fq-wear button { background: #0f0e0a; border: 1px solid #5a4a18; color: var(--gold2); }
+.wearing button:hover, .fq-wear button:hover { background: var(--gold); color: #0a0a0a; }
+/* opened product */
+.pov-card { background: #0d0c08; border: 1px solid #3a3015; box-shadow: 0 18px 50px rgba(0,0,0,.7), 0 0 0 1px rgba(212,175,55,.08); color: var(--tx); }
+.pov-cat, .pov-sub, .pov-note { color: #8f866f; } .pov-lbl { color: #b9ae92; }
+.pov-name, .pov-price { color: var(--gold2); }
+.pov-x { color: var(--gold); }
+.pov-ctl { color: #8f866f; }
+.pov-nav { background: #0f0e0a; border: 1px solid #3a3015; color: var(--gold); }
+.pov-nav:hover { background: var(--gold); color: #0a0a0a; }
+.pov-views button, .pov-dots button { color: #7d745e; } .pov-views button.on, .pov-dots button.on { color: var(--gold); border-color: var(--gold); border-bottom-color: var(--gold); }
+.pov-sizes button { background: #0f0e0a; border: 1px solid #3a3015; color: #d8cfb6; }
+.pov-sizes button.on { background: var(--gold); color: #0a0a0a; border-color: var(--gold); }
+.pov-art::before { background: #8a6d17; }
+.fq-row, .fq-row span { color: #b9ae92; }
+.fq-row input[type="number"] { background: #0a0905; border: 1px solid #3a3015; color: var(--tx); }
+.fq-row input { accent-color: var(--gold); }
+.pov-add, .cb-go, body.shop .btn, .btn[type=submit], body.cartpg .btn, body.cartpg button.btn { background: linear-gradient(180deg, #e6c45a, #b8921f); color: #0a0a0a; }
+.pov-add:hover, .cb-go:hover { background: linear-gradient(180deg, #f6dd86, #d4af37); }
+.pov-add.done { background: #2fa84f; color: #fff; }
+.pov-cart { color: var(--gold); }
+/* cart bubbles + page */
+.cb-c { background: #0f0e0a; border: 1px solid #3a3015; color: var(--tx); box-shadow: 0 6px 20px rgba(0,0,0,.6); }
+.cb-in small { color: #8f866f; } .cb-q button, .line .qty button { background: #17130a; border-color: #5a4a18; color: var(--gold2); }
+.cb-r { color: #e08a7a; }
+.mcats a { background: #0f0e0a; color: #9d9378; box-shadow: none; border: 1px solid #2b2412; } .mcats a.on { background: var(--gold); color: #0a0a0a; border-color: var(--gold); }
+body.cartpg { --card: #0f0e0a; --line: #2b2412; --mut: #8f866f; --tx: #f2ead6; }
+body.cartpg input, body.cartpg textarea { background: #0a0905; color: var(--tx); border-color: #3a3015; }
+body.cartpg .line, body.cartpg .form { background: #0f0e0a; border-color: #2b2412; }
+body.cartpg .line .th { background: #17130a; }
+body.cartpg .line.sel { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+body.cartpg .cq-note, .cq-note { color: #8f866f; }
+body.cartpg h1, body.cartpg h2, body.cartpg .total, body.cartpg b { color: var(--gold2); }
+body.cartpg .err { color: #e08a7a; }

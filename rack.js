@@ -242,7 +242,7 @@
   }
   function dressRack(p, k) {
     sel = { p: p, c: k };
-    cancelAnimationFrame(mqAnim); mqBusy = false; mqAng = 0; mqView = "f"; MQL.forEach(function (id) { g(id).style.transform = ""; });
+    cancelAnimationFrame(mqAnim); mqBusy = false; mqAng = 0; mqView = "f"; window.mqAfterDrag && window.mqAfterDrag(); MQL.forEach(function (id) { g(id).style.transform = ""; });
     if (worn(p.colors[k])) {
       const nw = !!p.colors[k].mq, other = isBot(p) ? MQ.top : MQ.bot;   // the old and the new mannequin photos do not mix
       if (other && !!other.p.colors[other.c].mq !== nw) { if (isBot(p)) MQ.top = null; else MQ.bot = null; }
@@ -276,12 +276,17 @@
     });
   })();
   // ---- turn the mannequin: drag it, or tap Turn (the photos are flat, so it turns like a card in 3D) ----
-  let mqAng = 0, mqAnim = 0, mqBusy = false, mqDown = false, mqIdle = 0;
+  let mqAng = 0, mqAnim = 0, mqBusy = false, mqDown = false;
   const mqQuad = function () { const ts = MQ.top && MQ.top.p.colors[MQ.top.c].side, bs = MQ.bot && MQ.bot.p.colors[MQ.bot.c].side; return !!((MQ.top && !MQ.bot && ts) || (MQ.bot && !MQ.top && bs) || (MQ.top && MQ.bot && ts && bs)); };   // photos from the sides too
   function mqSetAng(a) {
     mqAng = ((a % 360) + 360) % 360;
-    let view, rot;
-    if (mqQuad()) { const q = Math.round(mqAng / 90); view = ["f", "l", "b", "r"][q % 4]; rot = (mqAng - q * 90) * 0.5; }
+    let view, rot, scx = 1;
+    if (mqQuad()) {   // turntable: the photo narrows / widens the way a real body does while it turns, so it never stands still
+      const q = Math.round(mqAng / 90), d = (mqAng - q * 90) * Math.PI / 180, ws = 0.55, c = Math.cos(d), s = Math.sin(d);
+      view = ["f", "l", "b", "r"][q % 4];
+      scx = q % 2 === 0 ? 1 + 0.5 * (Math.sqrt(c * c + ws * ws * s * s) - 1) : 1 + 0.2 * (Math.sqrt(ws * ws * c * c + s * s) / ws - 1);
+      rot = 0;
+    }
     else { const back = mqAng > 90 && mqAng < 270; view = back ? "b" : "f"; rot = back ? mqAng - 180 : (mqAng > 270 ? mqAng - 360 : mqAng); }
     if (view !== mqView) {
       mqView = view; mqRender();
@@ -290,7 +295,7 @@
         if (pv !== pview && hasBack(entries[pi].p, entries[pi].c)) { pview = pv; povRender(); }
       }
     }
-    MQL.forEach(function (id) { g(id).style.transform = "perspective(900px) rotateY(" + rot.toFixed(1) + "deg)"; });
+    MQL.forEach(function (id) { g(id).style.transform = scx !== 1 ? "scaleX(" + scx.toFixed(3) + ")" : "perspective(900px) rotateY(" + rot.toFixed(1) + "deg)"; });
   }
   function mqFollow() {   // the mannequin turns with the product picture
     if (!mqHas || pview === mqLastPv) return; mqLastPv = pview;   // only when the Front/Back of the product changes, so the mannequin never snaps while it turns
@@ -305,7 +310,7 @@
     (function step(t) {
       const k = Math.min(1, (t - t0) / ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
       mqSetAng(from + (to - from) * e);
-      if (k < 1) mqAnim = requestAnimationFrame(step); else mqBusy = false;
+      if (k < 1) mqAnim = requestAnimationFrame(step); else { mqBusy = false; window.mqAfterDrag && window.mqAfterDrag(); }
     })(t0);
   }
   (function () {
@@ -316,20 +321,25 @@
     });
     box.addEventListener("pointermove", function (ev) { if (down) mqSetAng(a0 - (ev.clientX - x0) * 0.9); });
     const up = function () {
-      if (!down) return; down = false; mqDown = false; mqIdle = performance.now() + 900;   // keeps turning on its own a moment after you let go
+      if (!down) return; down = false; mqDown = false; window.mqAfterDrag && window.mqAfterDrag();
     };
     box.addEventListener("pointerup", up); box.addEventListener("pointercancel", up);
   })();
-  // it turns by itself all the time, a full circle: front -> right side -> back -> left side -> front (like a video);
-  // drag it and it follows your finger; a moment after you let go it keeps turning from where it is
+  // the mannequin only turns when you scroll the page (and when you drag it); it never turns on its own
   (function () {
-    let last = performance.now();
-    function tick(t) {
-      const dt = Math.min(64, t - last); last = t;
-      if (mqHas && !mqDown && !mqBusy && t > mqIdle) mqSetAng(mqAng - dt * 0.03);
-      requestAnimationFrame(tick);
+    let off = 0, cur = 0, raf = 0;
+    const target = function () { return off - (window.scrollY || document.documentElement.scrollTop || 0) * 1.2; };
+    function step() {
+      raf = 0;
+      if (!mqHas || mqDown) return;
+      const tg = target(), diff = tg - cur;
+      cur = Math.abs(diff) < 0.05 ? tg : cur + diff * 0.2;
+      mqSetAng(cur);
+      if (cur !== tg) raf = requestAnimationFrame(step);
     }
-    requestAnimationFrame(tick);
+    window.addEventListener("scroll", function () { if (!raf) raf = requestAnimationFrame(step); }, { passive: true });
+    window.mqAfterDrag = function () { off = mqAng + (window.scrollY || 0) * 1.2; cur = mqAng; };   // after you drag it, scrolling carries on from there
+    window.mqResetScroll = function () { off = 0; cur = 0; };
   })();
   mqLoad(); mqBody(); mqRender();
 
