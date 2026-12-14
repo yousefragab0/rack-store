@@ -13,23 +13,24 @@ body.uzhome { background: #050505; overflow: hidden; }
 .uz { position: relative; height: calc(100vh - var(--nh, 0px)); }
 .uz-st { position: relative; height: 100%; overflow: hidden; background: #050505; }
 .uz-scene { position: absolute; inset: 0; z-index: 1; pointer-events: none; clip-path: inset(0 50% 0 50%); will-change: clip-path;
-  background: radial-gradient(ellipse 44% 58% at 50% 56%, rgba(255,255,255,.62), rgba(255,255,255,.18) 55%, transparent 80%), #050505; }
-.uz-slit { position: absolute; inset: 0; background: linear-gradient(90deg, #6d6d6d, #d9d9d9 50%, #6d6d6d); will-change: opacity; }
+  background: radial-gradient(ellipse 44% 58% at 50% 56%, rgba(241,217,138,.55), rgba(212,175,55,.16) 55%, transparent 80%), #050505; }
+.uz-slit { position: absolute; inset: 0; background: linear-gradient(90deg, #7a5f12, #f1d98a 50%, #7a5f12); will-change: opacity; }
 .uz-line { position: absolute; left: 0; right: 0; top: 0; bottom: 0; transform-origin: 50% 62%; will-change: transform; perspective: 1100px; }
 .uz-it { position: absolute; bottom: 30%; height: min(27vh, 36vw); transform-style: preserve-3d; }
 .uz-it.c { height: min(40vh, 52vw); bottom: 27%; }
 .uz-it img { display: block; height: 100%; width: auto; backface-visibility: hidden; -webkit-backface-visibility: hidden; user-select: none; -webkit-user-drag: none; filter: drop-shadow(0 22px 26px rgba(0,0,0,.65)); }
 .uz-it img.b { position: absolute; left: 0; top: 0; width: 100%; object-fit: contain; transform: rotateY(180deg); }
-.uz-tag { position: absolute; left: 0; right: 0; bottom: 9%; text-align: center; z-index: 1; font: 600 12px "Segoe UI", Helvetica, Arial, sans-serif; letter-spacing: .5em; color: #fff; text-transform: uppercase; opacity: 0; pointer-events: none; }
-#uzShop { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; background: #f6f4ef; }
+.uz-tag { position: absolute; left: 0; right: 0; bottom: 9%; text-align: center; z-index: 1; font: 600 12px "Segoe UI", Helvetica, Arial, sans-serif; letter-spacing: .5em; color: #f1d98a; text-transform: uppercase; opacity: 0; pointer-events: none; }
+#uzShop { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; background: #050505; }
+#uzStar { filter: sepia(1) saturate(3.4) hue-rotate(-6deg) brightness(1.08); }
 .uz-word#wL { clip-path: inset(0 50% 0 0); transform-origin: 0 50%; }
 .uz-word#wR { clip-path: inset(0 0 0 50%); transform-origin: 100% 50%; }
 .uz-word { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; padding-bottom: 8%; font-family: "Archivo Black", "Arial Black", Impact, sans-serif; font-weight: 900; line-height: 1; letter-spacing: -.02em; white-space: nowrap; pointer-events: none; will-change: transform, filter; }
-.uz-word span { display: block; background: linear-gradient(180deg, #e8e6e3 0%, #cfcdca 60%, #b4b2af 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.uz-word span { display: block; background: linear-gradient(180deg, #f6e3a1 0%, #d4af37 55%, #8a6d17 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 #uzStar { position: absolute; z-index: 4; left: 50%; top: 50%; pointer-events: none; will-change: transform, opacity; }
-.uz-skip { position: absolute; right: 18px; bottom: 18px; z-index: 7; font: 600 11px "Segoe UI", Helvetica, Arial, sans-serif; letter-spacing: .3em; color: #fff; opacity: .7; text-transform: uppercase; padding: 10px 14px; border: 1px solid rgba(255,255,255,.35); border-radius: 99px; text-decoration: none; }
+.uz-skip { position: absolute; right: 18px; bottom: 18px; z-index: 7; font: 600 11px "Segoe UI", Helvetica, Arial, sans-serif; letter-spacing: .3em; color: #d4af37; opacity: .85; text-transform: uppercase; padding: 10px 14px; border: 1px solid rgba(255,255,255,.35); border-radius: 99px; text-decoration: none; }
 .uz-skip:hover { opacity: 1; }
-.uz-hint { position: absolute; left: 0; right: 0; bottom: 4vh; text-align: center; font-size: 12px; letter-spacing: .22em; font-weight: 700; color: #fff; z-index: 6; pointer-events: none; }
+.uz-hint { position: absolute; left: 0; right: 0; bottom: 4vh; text-align: center; font-size: 12px; letter-spacing: .22em; font-weight: 700; color: #d4af37; z-index: 6; pointer-events: none; }
 .uz-hint i { display: block; width: 2px; height: 30px; background: #fff; margin: 10px auto 0; animation: uzd 1.4s ease-in-out infinite; transform-origin: top; }
 @keyframes uzd { 0%,100% { transform: scaleY(.3); opacity: .4; } 50% { transform: scaleY(1); opacity: 1; } }
 </style>
