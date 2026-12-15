@@ -22,12 +22,10 @@ body.uzhome { background: #050505; overflow: hidden; }
 .uz-it img.b { position: absolute; left: 0; top: 0; width: 100%; object-fit: contain; transform: rotateY(180deg); }
 .uz-tag { position: absolute; left: 0; right: 0; bottom: 9%; text-align: center; z-index: 1; font: 600 12px "Segoe UI", Helvetica, Arial, sans-serif; letter-spacing: .5em; color: #f1d98a; text-transform: uppercase; opacity: 0; pointer-events: none; }
 #uzShop { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; background: #050505; }
-#uzStar { filter: sepia(1) saturate(3.4) hue-rotate(-6deg) brightness(1.08); }
 .uz-word#wL { clip-path: inset(0 50% 0 0); transform-origin: 0 50%; }
 .uz-word#wR { clip-path: inset(0 0 0 50%); transform-origin: 100% 50%; }
 .uz-word { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; padding-bottom: 8%; font-family: "Archivo Black", "Arial Black", Impact, sans-serif; font-weight: 900; line-height: 1; letter-spacing: -.02em; white-space: nowrap; pointer-events: none; will-change: transform, filter; }
 .uz-word span { display: block; background: linear-gradient(180deg, #f6e3a1 0%, #d4af37 55%, #8a6d17 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-#uzStar { position: absolute; z-index: 4; left: 50%; top: 50%; pointer-events: none; will-change: transform, opacity; }
 .uz-skip { position: absolute; right: 18px; bottom: 18px; z-index: 7; font: 600 11px "Segoe UI", Helvetica, Arial, sans-serif; letter-spacing: .3em; color: #d4af37; opacity: .85; text-transform: uppercase; padding: 10px 14px; border: 1px solid rgba(255,255,255,.35); border-radius: 99px; text-decoration: none; }
 .uz-skip:hover { opacity: 1; }
 .uz-hint { position: absolute; left: 0; right: 0; bottom: 4vh; text-align: center; font-size: 12px; letter-spacing: .22em; font-weight: 700; color: #d4af37; z-index: 6; pointer-events: none; }
@@ -43,7 +41,6 @@ body.uzhome { background: #050505; overflow: hidden; }
     </div>
     <div class="uz-word" id="wL" aria-label="VÆRIX"><span>VÆRIX</span></div>
     <div class="uz-word" id="wR" aria-hidden="true"><span>VÆRIX</span></div>
-    <canvas id="uzStar" aria-hidden="true"></canvas>
     <a class="uz-skip" href="shop.html?c=all">Skip</a>
   </div>
 </section>
@@ -54,7 +51,7 @@ body.uzhome { background: #050505; overflow: hidden; }
   const uz = document.getElementById("uz"), st = document.getElementById("st");
   const wL = document.getElementById("wL"), wR = document.getElementById("wR");
   const scene = document.getElementById("scene");
-  const cv = document.getElementById("uzStar"), cx = cv.getContext("2d"), hint = { style: {} };
+  const hint = { style: {} };
   function ease(x) { return x * x * (3 - 2 * x); }
   function clamp(x) { return Math.max(0, Math.min(1, x)); }
   let going = false, W = 1, H = 1, T = 0, P = 0, Q = 0, tt = 0;
@@ -65,69 +62,16 @@ body.uzhome { background: #050505; overflow: hidden; }
     const fs = Math.min(100 * (innerWidth < innerHeight ? .9 : 1.06) * innerWidth / w, innerHeight * .62);
     wL.style.fontSize = wR.style.fontSize = fs + "px"; sp.style.fontSize = "";
   }
-  // ---- the chrome star: a spiky 3D shape that turns, glitches, and melts when the door opens
-  const SH = [[0,-1,0],[0,1,0]];
-  const faces = [];
-  (function build() {
-    function spindle(axis, len, r) {   // two-tipped spike along one axis with a 4-sided waist
-      const a = axis === "y" ? [0, -len, 0] : axis === "x" ? [-len, 0, 0] : [0, 0, -len];
-      const b = axis === "y" ? [0, len, 0] : axis === "x" ? [len, 0, 0] : [0, 0, len];
-      const ring = [];
-      for (let i = 0; i < 4; i++) { const c = Math.cos(i * Math.PI / 2) * r, d = Math.sin(i * Math.PI / 2) * r;
-        ring.push(axis === "y" ? [c, 0, d] : axis === "x" ? [0, c, d] : [c, d, 0]); }
-      for (let i = 0; i < 4; i++) { const u = ring[i], v = ring[(i + 1) % 4]; faces.push([a, u, v]); faces.push([b, v, u]); }
-    }
-    spindle("y", 1, .14); spindle("x", .46, .07); spindle("z", .46, .07);
-  })();
-  const LIGHTS = [[-.5, -.6, .8], [.8, .2, .5], [0, 1, .3]].map(function (v) { const m = Math.hypot(v[0], v[1], v[2]); return [v[0] / m, v[1] / m, v[2] / m]; });
-  let SW = 100, SHt = 300, dpr = 1;
-  function sizeStar() {
-    dpr = Math.min(2, devicePixelRatio || 1); SHt = Math.round(H * (W < H ? .46 : .66)); SW = Math.round(SHt * .5);
-    cv.width = SW * dpr; cv.height = SHt * dpr; cv.style.width = SW + "px"; cv.style.height = SHt + "px";
-    cv.style.marginLeft = -SW / 2 + "px"; cv.style.marginTop = -SHt / 2 + "px";
-  }
-  const tmp = document.createElement("canvas"), tx = tmp.getContext("2d");
-  let rot = 0, last = 0;
-  function drawStar(now) {
+  let last = 0;
+  function tick(now) {   // the intro clock
     const dt = last ? Math.min(60, now - last) : 16; last = now;
-    rot += dt * .0021 + Math.abs(T - (drawStar.pt || 0)) * 60; drawStar.pt = T;
     tt = Math.min(DUR, tt + dt); update(tt / DUR);
-    const c = Math.cos(rot), s = Math.sin(rot), tilt = .28 * Math.sin(rot * .6), ct = Math.cos(tilt), st2 = Math.sin(tilt);
-    cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, SW, SHt);
-    const sc = SHt / 2.15, ox = SW / 2, oy = SHt / 2;
-    const out = faces.map(function (f) {
-      const pts = f.map(function (v) {      // turn about the vertical axis, then tilt a little
-        let x = v[0] * c + v[2] * s, z = -v[0] * s + v[2] * c, y = v[1];
-        const y2 = y * ct - z * st2, z2 = y * st2 + z * ct; return [x, y2, z2];
-      });
-      const u = [pts[1][0] - pts[0][0], pts[1][1] - pts[0][1], pts[1][2] - pts[0][2]], w = [pts[2][0] - pts[0][0], pts[2][1] - pts[0][1], pts[2][2] - pts[0][2]];
-      let n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; const m = Math.hypot(n[0], n[1], n[2]) || 1; n = [n[0] / m, n[1] / m, n[2] / m];
-      const cen = [(pts[0][0] + pts[1][0] + pts[2][0]) / 3, (pts[0][1] + pts[1][1] + pts[2][1]) / 3, (pts[0][2] + pts[1][2] + pts[2][2]) / 3];
-      if (n[0] * cen[0] + n[1] * cen[1] + n[2] * cen[2] < 0) n = [-n[0], -n[1], -n[2]];
-      let v = 0; LIGHTS.forEach(function (L, i) { const d = Math.max(0, n[0] * L[0] + n[1] * L[1] + n[2] * L[2]); v += Math.pow(d, i === 2 ? 3 : 2.2) * (i === 0 ? 1.15 : .8); });
-      return { pts: pts, z: cen[2], g: Math.round(6 + 245 * Math.pow(clamp(v * 1.25), .55) * (Math.abs(n[0]) > .6 ? .35 : 1)) };
-    }).sort(function (a, b) { return a.z - b.z; });
-    out.forEach(function (f) {
-      if (f.pts.every(function (p) { return false; })) return;
-      cx.beginPath();
-      f.pts.forEach(function (p, i) { const X = ox + p[0] * sc, Y = oy + p[1] * sc; if (i) cx.lineTo(X, Y); else cx.moveTo(X, Y); });
-      cx.closePath();
-      const gr = cx.createLinearGradient(0, oy - sc, 0, oy + sc); gr.addColorStop(0, "rgb(" + Math.round(f.g * .55) + "," + Math.round(f.g * .55) + "," + Math.round(f.g * .6) + ")"); gr.addColorStop(.5, "rgb(" + f.g + "," + f.g + "," + f.g + ")"); gr.addColorStop(1, "rgb(" + Math.round(f.g * .7) + "," + Math.round(f.g * .7) + "," + Math.round(f.g * .75) + ")");
-      cx.fillStyle = gr; cx.fill(); cx.strokeStyle = "rgba(255,255,255,.5)"; cx.lineWidth = 1; cx.stroke();
-    });
-    // glitch: a few horizontal strips jump sideways
-    if (Math.random() < .35 + P * .4) {
-      tmp.width = cv.width; tmp.height = cv.height; tx.drawImage(cv, 0, 0);
-      const n = 2 + (Math.random() * 3 | 0);
-      for (let i = 0; i < n; i++) { const y = Math.random() * cv.height, h = (6 + Math.random() * 40) * dpr, dx = (Math.random() - .5) * 26 * dpr;
-        cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, y, cv.width, h); cx.drawImage(tmp, 0, y, cv.width, h, dx, y, cv.width, h); }
-    }
-    requestAnimationFrame(drawStar);
+    requestAnimationFrame(tick);
   }
   function measure() {
     
     W = st.clientWidth; H = st.clientHeight;
-    fit(); sizeStar();
+    fit();
   }
   function update(t) {
     T = t;
@@ -140,7 +84,6 @@ body.uzhome { background: #050505; overflow: hidden; }
     wL.style.filter = wR.style.filter = "brightness(" + (1 - .55 * p) + ")";
     wL.style.opacity = wR.style.opacity = 1 - clamp((p - .96) / .04);
     scene.style.clipPath = t < .12 ? "inset(0 50% 0 50%)" : "inset(0 " + l + "px 0 " + l + "px)";
-    cv.style.transform = "translateY(" + (-p * H * .30) + "px) scale(" + (1 - p * .55) + ")"; cv.style.opacity = 1 - clamp((p - .35) / .4);
     hint.style.opacity = clamp(1 - t * 8);
     if (t >= 1 && !going) { going = true; location.replace("shop.html?c=all"); }
   }
@@ -151,7 +94,7 @@ body.uzhome { background: #050505; overflow: hidden; }
     document.fonts.addEventListener("loadingdone", function () { measure(); });
     document.fonts.load('900 100px "Archivo Black"').then(function () { measure(); }, function () {});
   }
-  measure(); update(0); requestAnimationFrame(drawStar);
+  measure(); update(0); requestAnimationFrame(tick);
 </script>
 </body>
 </html>
