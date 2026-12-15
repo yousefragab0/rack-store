@@ -846,3 +846,7 @@ body.cartpg h1, body.cartpg h2, body.cartpg .total, body.cartpg b { color: var(-
 body.cartpg .err { color: #e08a7a; }
 
 .cart-mq .fq { touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+
+/* v124 photos that come with their own hanger */
+.item .art.rk.hz .garment-img { top: 6px !important; height: calc(100% - 6px) !important; object-position: 50% 0 !important; }
+.art.hz .garment-img { filter: none !important; }

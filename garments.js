@@ -208,13 +208,15 @@ function garmentNode(p, opts) {
     wrap.classList.add("photo");
     if (opts.rack) wrap.classList.add("rk");
     if (p.type === "hoodie") wrap.classList.add("hk");
-    const rh = opts.hanger !== false && opts.rack ? rackHanger(p) : null;
-    wrap.innerHTML = opts.hanger === false ? "" : (rh ? rh.back : hangerSVG(p));
+    const hung = /^h-/.test(p.img);   // a photo that already has its own hanger in it
+    if (hung) wrap.classList.add("hz");
+    const rh = !hung && opts.hanger !== false && opts.rack ? rackHanger(p) : null;
+    wrap.innerHTML = (opts.hanger === false || hung) ? "" : (rh ? rh.back : hangerSVG(p));
     const im = new Image();
     im.className = "garment-img";
     im.alt = p.name;
     im.onerror = function () { wrap.className = "art"; wrap.innerHTML = garmentSVG(Object.assign({}, p, { view: "front" }), opts); };
-    if (opts.rack && p.type === "pants" && !rh) {   // narrow pants: bring the clips closer so they sit on the waistband
+    if (opts.rack && p.type === "pants" && !rh && !hung) {   // narrow pants: bring the clips closer so they sit on the waistband
       im.onload = function () {
         const gw = Math.min(1, 1.12 * im.naturalWidth / im.naturalHeight);
         const k = Math.min(1, gw / 0.6).toFixed(3);
@@ -223,7 +225,7 @@ function garmentNode(p, opts) {
     }
     im.src = p.img;
     wrap.appendChild(im);
-    if (opts.rack && p.type === "pants" && !rh) {   // clips that hold the waistband (drawn in front of the pants)
+    if (opts.rack && p.type === "pants" && !rh && !hung) {   // clips that hold the waistband (drawn in front of the pants)
       wrap.insertAdjacentHTML("beforeend", '<svg class="garment clip" viewBox="0 0 200 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g fill="#9a6a3a" stroke="#6b4522" stroke-width="1"><rect x="44" y="35" width="12" height="17" rx="3"/><rect x="144" y="35" width="12" height="17" rx="3"/></g></svg>');
     }
     if (rh && rh.front) wrap.insertAdjacentHTML("beforeend", rh.front);

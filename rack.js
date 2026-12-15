@@ -350,7 +350,7 @@
       b.onclick = function () { psize = s; added = false; povRender(); }; sz.appendChild(b);
     });
     const ab = g("povAdd"); ab.textContent = added ? "Added to cart ✓" : "Add to Cart"; ab.classList.toggle("done", added);
-    g("povNote").textContent = worn(c) ? "Shown on the mannequin" : "No fitting-room photo for this piece yet.";
+    g("povNote").textContent = worn(c) ? "Add it to your cart to see it on the mannequin" : "No fitting-room photo for this piece yet.";
   }
   const fitEl = g("fitside"), fitHome = document.createComment("mq-home");
   fitEl.parentNode.insertBefore(fitHome, fitEl);
