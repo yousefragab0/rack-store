@@ -13,7 +13,7 @@
   <h1>Your cart</h1>
   <div class="cartwrap">
     <aside class="cart-mq">
-      <div class="fq"><div class="fq-in" id="cqIn"><img id="cqBase" src="base.webp" alt=""><img id="cqBot" alt=""><img id="cqTop" alt=""><img id="cqFull" class="full" alt=""><img id="cqOver" class="full" alt=""></div></div>
+      <div class="fq"><div class="fq-in" id="cqIn"><img id="cqBase" src="base.webp" alt=""><img id="cqBot" alt=""><img id="cqTop" alt=""><img id="cqFull" class="full" alt=""><img id="cqFull2" class="full" alt=""><img id="cqOver" class="full" alt=""><img id="cqOver2" class="full" alt=""></div></div>
       <div class="cq-note" id="cqNote">Your mannequin</div>
     </aside>
     <div id="content"></div>
@@ -31,6 +31,68 @@
   function cutOf(c) { return c && c.look ? "w-" + c.look.replace(/^look-/, "").replace(/\.jpg$/, ".webp") : ""; }
   function lay(id, src) { const im = document.getElementById(id); if (!src) { im.removeAttribute("src"); im.style.display = "none"; return; } if (im.getAttribute("src") !== src) im.src = src; im.style.display = "block"; }
   const pick = { top: "", bot: "" };   // what the person tapped to wear
+  let cqTop = null, cqBot = null, cqAng = 0, cqView = "f", cqHas = false, cqDown = false;
+  const CQL = ["cqFull", "cqFull2", "cqOver", "cqOver2"], CQF = { cqFull: 1, cqOver: 1 };
+  const gid = function (id) { return document.getElementById(id); };
+  // a new photo fades in over the old one instead of popping
+  function fadeLay(id, src) {
+    const a = gid(id), b = gid(id + "2"), front = a.dataset.f === "2" ? b : a, back = front === a ? b : a;
+    if (!src) { [a, b].forEach(function (e) { e.removeAttribute("src"); e.style.display = "none"; e.style.opacity = ""; }); return; }
+    if (front.getAttribute("src") === src && front.style.display === "block") return;
+    if (front.style.display !== "block") { front.src = src; front.style.display = "block"; front.style.transition = "none"; front.style.opacity = "1"; back.style.display = "none"; return; }
+    back.style.transition = "none"; back.style.opacity = "0"; back.style.display = "block"; back.src = src;
+    a.dataset.f = back === b ? "2" : "1";
+    const go = function () {
+      if ((a.dataset.f === "2" ? b : a) !== back) return;
+      back.style.transition = "opacity .12s linear"; back.style.opacity = "1";
+      front.style.transition = "opacity .12s linear"; front.style.opacity = "0";
+      setTimeout(function () { if (front !== (a.dataset.f === "2" ? b : a)) front.style.display = "none"; }, 170);
+    };
+    if (back.decode) back.decode().then(go, go); else back.onload = go;
+  }
+  const cqQuad = function () { const ts = cqTop && cqTop.c.side, bs = cqBot && cqBot.c.side; return !!((cqTop && !cqBot && ts) || (cqBot && !cqTop && bs) || (cqTop && cqBot && ts && bs)); };
+  function cqRender() {
+    const tc = cqTop ? cqTop.c : null, bc = cqBot ? cqBot.c : null;
+    const sc = mqScene(tc, bc, cqView);
+    const fullSrc = sc ? sc.base : (cqTop ? fullOf(tc, bc) : (cqBot ? fullBotOf(bc) : ""));
+    fadeLay("cqFull", fullSrc); fadeLay("cqOver", sc ? sc.over : "");
+    gid("cqBase").style.display = fullSrc ? "none" : "block";
+    lay("cqBot", fullSrc ? "" : (cqBot ? cutOf(bc) : "")); lay("cqTop", fullSrc ? "" : (cqTop ? cutOf(tc) : ""));
+    cqHas = !!sc;
+    if (sc) ["f", "b", "l", "r"].forEach(function (v) { const o = mqScene(tc, bc, v); new Image().src = o.base; if (o.over) new Image().src = o.over; });
+  }
+  function cqSetAng(a) {
+    cqAng = ((a % 360) + 360) % 360;
+    let view, rot, scx = 1;
+    if (cqQuad()) {   // turntable: the photo narrows / widens the way a real body does while it turns
+      const q = Math.round(cqAng / 90), d = (cqAng - q * 90) * Math.PI / 180, ws = 0.55, c = Math.cos(d), s = Math.sin(d);
+      view = ["f", "l", "b", "r"][q % 4];
+      scx = q % 2 === 0 ? 1 + 0.5 * (Math.sqrt(c * c + ws * ws * s * s) - 1) : 1 + 0.2 * (Math.sqrt(ws * ws * c * c + s * s) / ws - 1);
+      rot = 0;
+    } else { const back = cqAng > 90 && cqAng < 270; view = back ? "b" : "f"; rot = back ? cqAng - 180 : (cqAng > 270 ? cqAng - 360 : cqAng); }
+    if (view !== cqView) { cqView = view; cqRender(); }
+    CQL.forEach(function (id) { gid(id).style.transform = scx !== 1 ? "scaleX(" + scx.toFixed(3) + ")" : "perspective(900px) rotateY(" + rot.toFixed(1) + "deg)"; });
+  }
+  // it turns when you scroll the page, and when you drag it
+  let cqOff = 0, cqCur = 0, cqRaf = 0;
+  const cqTarget = function () { return cqOff - (window.scrollY || document.documentElement.scrollTop || 0) * 1.2; };
+  function cqStep() {
+    cqRaf = 0;
+    if (!cqHas || cqDown) return;
+    const tg = cqTarget(), diff = tg - cqCur;
+    cqCur = Math.abs(diff) < 0.05 ? tg : cqCur + diff * 0.2;
+    cqSetAng(cqCur);
+    if (cqCur !== tg) cqRaf = requestAnimationFrame(cqStep);
+  }
+  function cqRebase() { cqOff = cqAng + (window.scrollY || 0) * 1.2; cqCur = cqAng; }
+  window.addEventListener("scroll", function () { if (!cqRaf) cqRaf = requestAnimationFrame(cqStep); }, { passive: true });
+  (function () {
+    const box = document.querySelector(".cart-mq .fq"); let down = false, x0 = 0, a0 = 0;
+    box.addEventListener("pointerdown", function (ev) { if (!cqHas) return; cqDown = true; down = true; x0 = ev.clientX; a0 = cqAng; try { box.setPointerCapture(ev.pointerId); } catch (e) {} });
+    box.addEventListener("pointermove", function (ev) { if (down) cqSetAng(a0 - (ev.clientX - x0) * 0.9); });
+    const up = function () { if (!down) return; down = false; cqDown = false; cqRebase(); };
+    box.addEventListener("pointerup", up); box.addEventListener("pointercancel", up);
+  })();
   function dressCart(cart) {
     let top = null, bot = null;
     cart.forEach(function (it) {
@@ -41,17 +103,17 @@
       if (slot === "bot") { if (!bot || pick.bot === key || pick.bot === "" ) bot = o; } else { if (!top || pick.top === key || pick.top === "") top = o; }
     });
     if (top && bot && !!top.c.mq !== !!bot.c.mq) { if (top.c.mq) bot = null; else top = null; }   // old and new photos do not mix
-    const sc = mqScene(top ? top.c : null, bot ? bot.c : null, false);
-    const fullSrc = sc ? sc.base : (top ? fullOf(top.c, bot ? bot.c : null) : (bot ? fullBotOf(bot.c) : ""));
-    lay("cqFull", fullSrc); lay("cqOver", sc ? sc.over : "");
-    document.getElementById("cqBase").style.display = fullSrc ? "none" : "block";
-    lay("cqBot", fullSrc ? "" : (bot ? cutOf(bot.c) : "")); lay("cqTop", fullSrc ? "" : (top ? cutOf(top.c) : ""));
+    const same = function (a, b) { return (!a && !b) || (a && b && a.c === b.c); };
+    const changed = !(same(top, cqTop) && same(bot, cqBot));
+    cqTop = top; cqBot = bot;
+    if (changed) { cqAng = 0; cqView = "f"; cqRebase(); CQL.forEach(function (id) { gid(id).style.transform = ""; }); }
+    cqRender();
     const names = [top, bot].filter(Boolean).map(function (o) { return o.p.name + " · " + o.c.name; });
-    document.getElementById("cqNote").textContent = names.length ? "Wearing: " + names.join(" + ") : "Your mannequin";
+    gid("cqNote").textContent = names.length ? "Wearing: " + names.join(" + ") : "Your mannequin";
     let H = 175, W = 70;
     try { H = +localStorage.getItem("vx_h") || 175; W = +localStorage.getItem("vx_w") || 70; } catch (e) {}
     const sy = H / 175, bmi = W / Math.pow(H / 100, 2), wf = Math.max(0.78, Math.min(1.5, 1 + (bmi - 22.5) * 0.04)) * Math.pow(sy, 0.6);
-    document.getElementById("cqIn").style.transform = "scale(" + wf.toFixed(3) + "," + sy.toFixed(3) + ")";
+    gid("cqIn").style.transform = "scale(" + wf.toFixed(3) + "," + sy.toFixed(3) + ")";
   }
   function render() {
     const cart = getCart().filter(function (i) { return products.some(function (p) { return p.id === i.id; }); });

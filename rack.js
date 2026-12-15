@@ -165,23 +165,6 @@
   let mqView = "f", mqHas = false, mqLastPv = "front";
   const cutOf = function (c) { return c && c.look ? "w-" + c.look.replace(/^look-/, "").replace(/\.jpg$/, ".webp") : ""; };
   const g = function (id) { return document.getElementById(id); };
-  function mqSave() {
-    try {
-      localStorage.setItem("vx_top", MQ.top ? JSON.stringify({ id: MQ.top.p.id, ci: MQ.top.c }) : "");
-      localStorage.setItem("vx_bot", MQ.bot ? JSON.stringify({ id: MQ.bot.p.id, ci: MQ.bot.c }) : "");
-    } catch (e) {}
-  }
-  function mqLoad() {
-    [["vx_top", "top"], ["vx_bot", "bot"]].forEach(function (k) {
-      try {
-        const o = JSON.parse(localStorage.getItem(k[0]) || "null"); if (!o) return;
-        const p = byId(o.id);
-        if (p && p.colors[o.ci] && worn(p.colors[o.ci]) && isBot(p) === (k[1] === "bot")) MQ[k[1]] = { p: p, c: o.ci };
-      } catch (e) {}
-    });
-    if (MQ.top && MQ.bot && !!MQ.top.p.colors[MQ.top.c].mq !== !!MQ.bot.p.colors[MQ.bot.c].mq) MQ.bot = null;
-    sel = MQ.top || MQ.bot;
-  }
   function mqBody() {
     let H = 175, W = 70;
     try { H = +localStorage.getItem("vx_h") || 175; W = +localStorage.getItem("vx_w") || 70; } catch (e) {}
@@ -229,26 +212,27 @@
     [["Top", "top"], ["Bottom", "bot"]].forEach(function (s) {
       const o = MQ[s[1]]; if (!o) return;
       const b = document.createElement("button"); b.type = "button";
-      b.textContent = s[0] + ": " + o.p.name + " · " + o.p.colors[o.c].name + "  ✕";
-      b.onclick = function () { MQ[s[1]] = null; mqSave(); mqRender(); };
+      b.textContent = s[0] + ": " + o.p.name + " · " + o.p.colors[o.c].name;
+      b.style.pointerEvents = "none";
       w.appendChild(b);
     });
-    const info = g("mqSel");
-    if (sel) {
-      const noPhoto = !worn(sel.p.colors[sel.c]);
-      info.innerHTML = "<b>" + sel.p.name + "</b> · " + sel.p.colors[sel.c].name + " · EGP " + sel.p.price.toLocaleString("en-US") + "<br><small>Suggested size: <b>" + sugSize(sel.p) + "</b></small>" + (noPhoto ? "<br><small>No fitting-room photo for this piece yet.</small>" : "");
-    } else { info.textContent = "Tap a piece on the rack to wear it."; }
+    g("mqSel").textContent = (MQ.top || MQ.bot) ? "" : "Add pieces to your cart and they show up here.";
     items.forEach(function (o) { o.el.classList.toggle("sel", !!sel && o.p === sel.p && o.c === sel.c); });
   }
-  function dressRack(p, k) {
-    sel = { p: p, c: k };
-    cancelAnimationFrame(mqAnim); mqBusy = false; mqAng = 0; mqView = "f"; window.mqAfterDrag && window.mqAfterDrag(); MQL.forEach(function (id) { g(id).style.transform = ""; });
-    if (worn(p.colors[k])) {
-      const nw = !!p.colors[k].mq, other = isBot(p) ? MQ.top : MQ.bot;   // the old and the new mannequin photos do not mix
-      if (other && !!other.p.colors[other.c].mq !== nw) { if (isBot(p)) MQ.top = null; else MQ.bot = null; }
-      if (isBot(p)) MQ.bot = { p: p, c: k }; else MQ.top = { p: p, c: k };
-      mqSave();
-    }
+  // the mannequin wears what is in the cart: the latest top and the latest bottom that have a fitting-room photo
+  function mqFromCart() {
+    let top = null, bot = null, cart = [];
+    try { cart = getCart(); } catch (e) {}
+    cart.forEach(function (it) {
+      const p = byId(it.id); if (!p) return;
+      const ci = colorIndex(p, it.color); if (!worn(p.colors[ci])) return;
+      if (isBot(p)) bot = { p: p, c: ci }; else top = { p: p, c: ci };
+    });
+    if (top && bot && !!top.p.colors[top.c].mq !== !!bot.p.colors[bot.c].mq) { if (top.p.colors[top.c].mq) bot = null; else top = null; }   // the old and the new mannequin photos do not mix
+    const same = function (a, b) { return (!a && !b) || (a && b && a.p === b.p && a.c === b.c); };
+    const changed = !(same(top, MQ.top) && same(bot, MQ.bot));
+    MQ.top = top; MQ.bot = bot; sel = null;
+    if (changed) { cancelAnimationFrame(mqAnim); mqBusy = false; mqAng = 0; mqView = "f"; window.mqAfterDrag && window.mqAfterDrag(); MQL.forEach(function (id) { g(id).style.transform = ""; }); }
     mqRender();
   }
   function sugSize(p) {
@@ -341,7 +325,7 @@
     window.mqAfterDrag = function () { off = mqAng + (window.scrollY || 0) * 1.2; cur = mqAng; };   // after you drag it, scrolling carries on from there
     window.mqResetScroll = function () { off = 0; cur = 0; };
   })();
-  mqLoad(); mqBody(); mqRender();
+  window.mqFromCart = mqFromCart; mqBody(); mqFromCart();
 
 
   // ---- product view: opens inside the rack area (the mannequin stays beside it), like the reference ----
@@ -386,7 +370,6 @@
     pov.hidden = false; showEl.classList.add("open");
     let slot = g("povMq"); if (!slot) { slot = document.createElement("div"); slot.id = "povMq"; slot.className = "pov-mq"; pov.appendChild(slot); }
     slot.appendChild(fitEl); try { showEl.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { window.scrollTo(0, 0); }
-    dressRack(entries[pi].p, entries[pi].c);
   }
   function closePov() { if (fitHome.parentNode) fitHome.parentNode.insertBefore(fitEl, fitHome.nextSibling); pov.hidden = true; showEl.classList.remove("open"); }
   g("povX").onclick = closePov;
@@ -496,6 +479,6 @@
     }
   }
   const ub = updateBadge;
-  updateBadge = function () { ub(); renderBand(); };
+  updateBadge = function () { ub(); renderBand(); if (window.mqFromCart) window.mqFromCart(); };
   renderBand();
 })();
