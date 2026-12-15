@@ -220,18 +220,31 @@
     items.forEach(function (o) { o.el.classList.toggle("sel", !!sel && o.p === sel.p && o.c === sel.c); });
   }
   // the mannequin wears what is in the cart: the latest top and the latest bottom that have a fitting-room photo
+  const PK = { top: null, bot: null }; let PV = null;   // PK: the cart piece you tapped; PV: the product open in the popup
+  window.mqPick = function (id, color) {
+    const p = byId(id); if (!p) return; const ci = colorIndex(p, color); if (!worn(p.colors[ci])) return;
+    PK[isBot(p) ? "bot" : "top"] = { id: id, color: p.colors[ci].name }; mqFromCart();
+  };
   function mqFromCart() {
-    let top = null, bot = null, cart = [];
+    let top = null, bot = null, topPk = false, botPk = false, cart = [];
     try { cart = getCart(); } catch (e) {}
     cart.forEach(function (it) {
       const p = byId(it.id); if (!p) return;
       const ci = colorIndex(p, it.color); if (!worn(p.colors[ci])) return;
-      if (isBot(p)) bot = { p: p, c: ci }; else top = { p: p, c: ci };
+      const slot = isBot(p) ? "bot" : "top", o = { p: p, c: ci };
+      const picked = PK[slot] && PK[slot].id === it.id && PK[slot].color === p.colors[ci].name;
+      if (slot === "bot") { if (!botPk) bot = o; if (picked) { bot = o; botPk = true; } }
+      else { if (!topPk) top = o; if (picked) { top = o; topPk = true; } }
     });
+    if (PV && worn(PV.p.colors[PV.c])) { if (isBot(PV.p)) bot = { p: PV.p, c: PV.c }; else top = { p: PV.p, c: PV.c }; }   // the product you are viewing: the mannequin tries it on
     if (top && bot && !!top.p.colors[top.c].mq !== !!bot.p.colors[bot.c].mq) { if (top.p.colors[top.c].mq) bot = null; else top = null; }   // the old and the new mannequin photos do not mix
     const same = function (a, b) { return (!a && !b) || (a && b && a.p === b.p && a.c === b.c); };
     const changed = !(same(top, MQ.top) && same(bot, MQ.bot));
     MQ.top = top; MQ.bot = bot; sel = null;
+    Array.prototype.forEach.call(document.querySelectorAll(".cb-c"), function (d) {
+      const on = !PV && ((MQ.top && MQ.top.p.id === +d.dataset.id && MQ.top.p.colors[MQ.top.c].name === d.dataset.color) || (MQ.bot && MQ.bot.p.id === +d.dataset.id && MQ.bot.p.colors[MQ.bot.c].name === d.dataset.color));
+      d.classList.toggle("worn", !!on);
+    });
     if (changed) { cancelAnimationFrame(mqAnim); mqBusy = false; mqAng = 0; mqView = "f"; window.mqAfterDrag && window.mqAfterDrag(); MQL.forEach(function (id) { g(id).style.transform = ""; }); }
     mqRender();
   }
@@ -338,6 +351,7 @@
     g("povSub").textContent = p.colors.length > 1 ? c.name : "";
     const hb = hasBack(p, e.c); if (!hb) pview = "front";
     g("povImg").src = variant(p, e.c, pview).img || "";
+    PV = { p: p, c: e.c }; mqFromCart();
     mqFollow();
     const vw = g("povViews"); vw.style.display = "none";
     const dots = g("povDots"); dots.innerHTML = ""; dots.style.display = hb ? "flex" : "none";
@@ -350,7 +364,7 @@
       b.onclick = function () { psize = s; added = false; povRender(); }; sz.appendChild(b);
     });
     const ab = g("povAdd"); ab.textContent = added ? "Added to cart ✓" : "Add to Cart"; ab.classList.toggle("done", added);
-    g("povNote").textContent = worn(c) ? "Add it to your cart to see it on the mannequin" : "No fitting-room photo for this piece yet.";
+    g("povNote").textContent = worn(c) ? "" : "No fitting-room photo for this piece yet.";
   }
   const fitEl = g("fitside"), fitHome = document.createComment("mq-home");
   fitEl.parentNode.insertBefore(fitHome, fitEl);
@@ -370,7 +384,7 @@
     let slot = g("povMq"); if (!slot) { slot = document.createElement("div"); slot.id = "povMq"; slot.className = "pov-mq"; pov.appendChild(slot); }
     slot.appendChild(fitEl); try { showEl.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { window.scrollTo(0, 0); }
   }
-  function closePov() { if (fitHome.parentNode) fitHome.parentNode.insertBefore(fitEl, fitHome.nextSibling); pov.hidden = true; showEl.classList.remove("open"); }
+  function closePov() { PV = null; mqFromCart(); if (fitHome.parentNode) fitHome.parentNode.insertBefore(fitEl, fitHome.nextSibling); pov.hidden = true; showEl.classList.remove("open"); }
   g("povX").onclick = closePov;
   g("povPrev").onclick = function () { openPov(pi - 1); };
   g("povNext").onclick = function () { openPov(pi + 1); };
@@ -458,7 +472,8 @@
     cart.forEach(function (it) {
       const p = products.find(function (x) { return x.id === it.id; });
       if (!p) return;
-      const d = document.createElement("div"); d.className = "cb-c";
+      const d = document.createElement("div"); d.className = "cb-c"; d.dataset.id = p.id; d.dataset.color = p.colors[colorIndex(p, it.color)].name;
+      d.title = "Tap to wear it"; d.onclick = function (ev) { if (ev.target.closest("button")) return; window.mqPick(p.id, it.color); };
       const th = document.createElement("div"); th.className = "cb-th";
       try { th.appendChild(garmentNode(variant(p, colorIndex(p, it.color), "front"), { hanger: false })); } catch (e) {}
       const inf = document.createElement("div"); inf.className = "cb-in";

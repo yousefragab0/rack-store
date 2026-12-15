@@ -850,3 +850,7 @@ body.cartpg .err { color: #e08a7a; }
 /* v124 photos that come with their own hanger */
 .item .art.rk.hz .garment-img { top: 6px !important; height: calc(100% - 6px) !important; object-position: 50% 0 !important; }
 .art.hz .garment-img { filter: none !important; }
+
+/* v125 cart cards pick what the mannequin wears */
+.cb-c { cursor: pointer; transition: border-color .2s, box-shadow .2s; }
+.cb-c.worn { border-color: var(--gold2); box-shadow: 0 0 0 1px var(--gold2), 0 6px 20px rgba(0,0,0,.6); }
