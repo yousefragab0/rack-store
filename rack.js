@@ -309,7 +309,7 @@
     };
     box.addEventListener("pointerup", up); box.addEventListener("pointercancel", up);
   })();
-  // the mannequin only turns when you scroll the page (and when you drag it); it never turns on its own
+  // the mannequin only turns when you drag it; scrolling the page does not turn it
   (function () {
     let off = 0, cur = 0, raf = 0;
     const target = function () { return off - (window.scrollY || document.documentElement.scrollTop || 0) * 1.2; };
@@ -321,7 +321,6 @@
       mqSetAng(cur);
       if (cur !== tg) raf = requestAnimationFrame(step);
     }
-    window.addEventListener("scroll", function () { if (!raf) raf = requestAnimationFrame(step); }, { passive: true });
     window.mqAfterDrag = function () { off = mqAng + (window.scrollY || 0) * 1.2; cur = mqAng; };   // after you drag it, scrolling carries on from there
     window.mqResetScroll = function () { off = 0; cur = 0; };
   })();

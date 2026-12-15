@@ -73,7 +73,7 @@
     if (view !== cqView) { cqView = view; cqRender(); }
     CQL.forEach(function (id) { gid(id).style.transform = scx !== 1 ? "scaleX(" + scx.toFixed(3) + ")" : "perspective(900px) rotateY(" + rot.toFixed(1) + "deg)"; });
   }
-  // it turns when you scroll the page, and when you drag it
+  // it turns only when you drag it
   let cqOff = 0, cqCur = 0, cqRaf = 0;
   const cqTarget = function () { return cqOff - (window.scrollY || document.documentElement.scrollTop || 0) * 1.2; };
   function cqStep() {
@@ -85,7 +85,6 @@
     if (cqCur !== tg) cqRaf = requestAnimationFrame(cqStep);
   }
   function cqRebase() { cqOff = cqAng + (window.scrollY || 0) * 1.2; cqCur = cqAng; }
-  window.addEventListener("scroll", function () { if (!cqRaf) cqRaf = requestAnimationFrame(cqStep); }, { passive: true });
   (function () {
     const box = document.querySelector(".cart-mq .fq"); let down = false, x0 = 0, a0 = 0;
     box.addEventListener("pointerdown", function (ev) { if (!cqHas) return; cqDown = true; down = true; x0 = ev.clientX; a0 = cqAng; try { box.setPointerCapture(ev.pointerId); } catch (e) {} });
