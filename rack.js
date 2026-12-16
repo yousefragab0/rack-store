@@ -447,7 +447,6 @@
   // the piece comes off the hanger, lifts a little, and drops into the bag at the top right
   function flyToCart() {
     try {
-      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const src = g("povImg"), tgt = document.querySelector("#cartLink .ci") || document.getElementById("cartLink");
       if (!src || !tgt || !src.getAttribute("src") || !src.animate) return;
       const a = src.getBoundingClientRect(), t = tgt.getBoundingClientRect();
