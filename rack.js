@@ -60,11 +60,7 @@
     };
     const wearB = mk("wear", "Try it on the mannequin", '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3.4"/><path d="M5 21v-2.5a5.5 5.5 0 0 1 5.5-5.5h3a5.5 5.5 0 0 1 5.5 5.5V21"/></svg>', function () { window.mqTry(p, c0); goTo("fitside"); });
     if (!(p.colors[c0].mq || p.colors[c0].look)) wearB.classList.add("off");
-    mk("buy", "Add to cart", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5h14l-1.1 11.5H6.1L5 8.5z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/><path class="ck" d="M9.2 14.2l2.1 2.1 3.6-3.9"/></svg>', function (b) {
-      addToCart(p.id, sugSize(p), 1, p.colors[c0].name);
-      goTo("cartBand");
-      b.classList.add("done"); clearTimeout(b._t); b._t = setTimeout(function () { b.classList.remove("done"); }, 1300);
-    });
+    mk("buy", "Add to cart", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5h14l-1.1 11.5H6.1L5 8.5z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/><path class="ck" d="M9.2 14.2l2.1 2.1 3.6-3.9"/></svg>', function () { openPov(i); });   // the bag opens the product page: pick the size, then add to cart
     it.appendChild(acts);
     track.appendChild(it);
     items.push({ el: it, p: p, c: c0 });
