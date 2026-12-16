@@ -894,3 +894,8 @@ body.cartpg .err { color: #e08a7a; }
 
 /* v133 the ring sits a little higher, around the ankles */
 .turn-sign { bottom: 3.5%; }
+
+/* v134 the ring is around the middle of the mannequin and stays while it wears something */
+.turn-sign { left: 4%; right: 4%; top: 36%; bottom: auto; height: 12%; }
+.turn-sign.show, .turn-sign.show.used { opacity: 1; animation: none; }
+@media (prefers-reduced-motion: reduce) { .turn-sign.show, .turn-sign.show.used { animation: none; opacity: 1; } }

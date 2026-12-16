@@ -219,18 +219,27 @@
     if (back.decode) back.decode().then(go, go); else back.onload = go;
   }
   // a small sign on the mannequin that says it turns: it shows up as soon as the mannequin wears something
-  function mqBadge(on, restart) {
+  // the ring around the mannequin says "it turns": it is there while the mannequin wears something, and it is gone for good the first time you turn it
+  let ringGone = false;
+  try { ringGone = sessionStorage.getItem("vx_turned") === "1"; } catch (e) {}
+  function mqBadge(on) {
     const box = g("mq"); if (!box) return;
     let b = box.querySelector(".turn-sign");
     if (!b) {
       b = document.createElement("div"); b.className = "turn-sign"; b.setAttribute("aria-hidden", "true");
       b.innerHTML = '<svg viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"><ellipse class="rg" cx="100" cy="22" rx="96" ry="16"/><path class="ar" d="M95 33l9 5-9 5"/></svg>';
-      box.appendChild(b); box.addEventListener("pointerdown", function () { b.classList.add("used"); });
+      box.appendChild(b);
+      let x0 = null;
+      box.addEventListener("pointerdown", function (ev) { x0 = ev.clientX; });
+      box.addEventListener("pointermove", function (ev) {
+        if (x0 === null || Math.abs(ev.clientX - x0) < 5) return;
+        x0 = null; ringGone = true; try { sessionStorage.setItem("vx_turned", "1"); } catch (e) {}
+        b.classList.remove("show");
+      });
+      box.addEventListener("pointerup", function () { x0 = null; });
     }
-    if (!on) { clearTimeout(b._t); b._on = false; b.classList.remove("show"); }
-    else if (!b._on || restart) { b._on = true; b.classList.add("show"); clearTimeout(b._t); b._t = setTimeout(function () { b.classList.remove("show"); }, 15000); }   // it shows for 15 seconds, then goes
+    b.classList.toggle("show", !!on && !ringGone);
   }
-  window.mqRing = function () { mqBadge(mqHas, true); };
   function mqRender() {
     const tc = MQ.top ? MQ.top.p.colors[MQ.top.c] : null, bc = MQ.bot ? MQ.bot.p.colors[MQ.bot.c] : null;
     const sc = mqScene(tc, bc, mqView);
@@ -427,7 +436,7 @@
   function openPov(i) {
     pi = (i + entries.length) % entries.length; pview = "front"; added = false;
     psize = sugSize(entries[pi].p); povRender();
-    pov.hidden = false; showEl.classList.add("open"); mqRing();
+    pov.hidden = false; showEl.classList.add("open");
     let slot = g("povMq"); if (!slot) { slot = document.createElement("div"); slot.id = "povMq"; slot.className = "pov-mq"; pov.appendChild(slot); }
     slot.appendChild(fitEl); try { showEl.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { window.scrollTo(0, 0); }
   }

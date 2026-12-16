@@ -61,10 +61,22 @@
     cqHas = !!sc;
     (function () {
       const box = document.querySelector(".cart-mq .fq"); if (!box) return;
+      let gone = false; try { gone = sessionStorage.getItem("vx_turned") === "1"; } catch (e) {}
       let b = box.querySelector(".turn-sign");
-      if (!b) { b = document.createElement("div"); b.className = "turn-sign"; b.setAttribute("aria-hidden", "true"); b.innerHTML = '<svg viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"><ellipse class="rg" cx="100" cy="22" rx="96" ry="16"/><path class="ar" d="M95 33l9 5-9 5"/></svg>'; box.appendChild(b); box.addEventListener("pointerdown", function () { b.classList.add("used"); }); }
-      if (!sc) { clearTimeout(b._t); b._on = false; b.classList.remove("show"); }
-      else if (!b._on) { b._on = true; b.classList.add("show"); clearTimeout(b._t); b._t = setTimeout(function () { b.classList.remove("show"); }, 15000); }   // 15 seconds, then it goes
+      if (!b) {
+        b = document.createElement("div"); b.className = "turn-sign"; b.setAttribute("aria-hidden", "true");
+        b.innerHTML = '<svg viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"><ellipse class="rg" cx="100" cy="22" rx="96" ry="16"/><path class="ar" d="M95 33l9 5-9 5"/></svg>';
+        box.appendChild(b);
+        let x0 = null;
+        box.addEventListener("pointerdown", function (ev) { x0 = ev.clientX; });
+        box.addEventListener("pointermove", function (ev) {
+          if (x0 === null || Math.abs(ev.clientX - x0) < 5) return;
+          x0 = null; b._gone = true; try { sessionStorage.setItem("vx_turned", "1"); } catch (e) {}
+          b.classList.remove("show");
+        });
+        box.addEventListener("pointerup", function () { x0 = null; });
+      }
+      b.classList.toggle("show", !!sc && !gone && !b._gone);
     })();
     if (sc) ["f", "b", "l", "r"].forEach(function (v) { const o = mqScene(tc, bc, v); new Image().src = o.base; if (o.over) new Image().src = o.over; });
   }
