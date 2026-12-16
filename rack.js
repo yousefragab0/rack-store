@@ -218,6 +218,17 @@
     };
     if (back.decode) back.decode().then(go, go); else back.onload = go;
   }
+  // a small sign on the mannequin that says it turns: it shows up as soon as the mannequin wears something
+  function mqBadge(on) {
+    const box = g("mq"); if (!box) return;
+    let b = box.querySelector(".turn-sign");
+    if (!b) {
+      b = document.createElement("div"); b.className = "turn-sign"; b.setAttribute("aria-hidden", "true");
+      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12c0-2 3.8-3.6 8.5-3.6s8.5 1.6 8.5 3.6-3.8 3.6-8.5 3.6"/><path d="M12 15.6l-2.6-2.1M12 15.6l-2.6 2.1"/><path d="M12 4.2v2.2M9 5.2l1.1 1.4M15 5.2l-1.1 1.4" opacity=".55"/></svg>';
+      box.appendChild(b); box.addEventListener("pointerdown", function () { b.classList.add("used"); });
+    }
+    b.classList.toggle("show", !!on);
+  }
   function mqRender() {
     const tc = MQ.top ? MQ.top.p.colors[MQ.top.c] : null, bc = MQ.bot ? MQ.bot.p.colors[MQ.bot.c] : null;
     const sc = mqScene(tc, bc, mqView);
@@ -228,6 +239,7 @@
     setLay("mqBot", fullSrc ? "" : (MQ.bot ? cutOf(bc) : ""));
     setLay("mqTop", fullSrc ? "" : (MQ.top ? cutOf(tc) : ""));
     mqHas = !!sc;
+    mqBadge(mqHas);
     if (sc) ["f", "b", "l", "r"].forEach(function (v) { const o = mqScene(tc, bc, v); new Image().src = o.base; if (o.over) new Image().src = o.over; });
     const w = g("mqWear"); w.innerHTML = "";
     [["Top", "top"], ["Bottom", "bot"]].forEach(function (s) {

@@ -867,3 +867,11 @@ body.cartpg .err { color: #e08a7a; }
 .act.buy.done { background: var(--gold2); color: #0a0906; }
 .act.buy.done .ck { stroke-dashoffset: 0; }
 @media (max-width: 700px) { .act { width: 36px; height: 36px; } .act svg { width: 18px; height: 18px; } .item .acts { gap: 10px; } }
+
+/* v130 the sign that says the mannequin turns */
+.turn-sign { position: absolute; right: 3%; bottom: 3%; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: rgba(10,9,6,.78); border: 1px solid var(--gold); color: var(--gold2); pointer-events: none; z-index: 8; opacity: 0; transform: scale(.7); transition: opacity .35s, transform .35s; }
+.turn-sign.show { opacity: 1; transform: scale(1); animation: turnHint 2.2s ease-in-out infinite; }
+.turn-sign.used { animation: none; opacity: .7; }
+.turn-sign svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes turnHint { 0%,100% { box-shadow: 0 0 0 0 rgba(212,175,55,.45); } 50% { box-shadow: 0 0 0 10px rgba(212,175,55,0); } }
+@media (prefers-reduced-motion: reduce) { .turn-sign.show { animation: none; } }
