@@ -444,11 +444,38 @@
   g("povX").onclick = closePov;
   g("povPrev").onclick = function () { openPov(pi - 1); };
   g("povNext").onclick = function () { openPov(pi + 1); };
+  // the piece comes off the hanger, lifts a little, and drops into the bag at the top right
+  function flyToCart() {
+    try {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const src = g("povImg"), tgt = document.querySelector("#cartLink .ci") || document.getElementById("cartLink");
+      if (!src || !tgt || !src.getAttribute("src") || !src.animate) return;
+      const a = src.getBoundingClientRect(), t = tgt.getBoundingClientRect();
+      if (!a.width || !t.width) return;
+      const fly = document.createElement("img"); fly.src = src.getAttribute("src"); fly.alt = ""; fly.setAttribute("aria-hidden", "true");
+      fly.style.cssText = "position:fixed;left:" + a.left + "px;top:" + a.top + "px;width:" + a.width + "px;height:" + a.height + "px;object-fit:contain;z-index:99999;pointer-events:none;transform-origin:50% 0;filter:drop-shadow(0 12px 16px rgba(0,0,0,.55))";
+      document.body.appendChild(fly);
+      src.style.visibility = "hidden";   // the real one leaves the hanger
+      const dx = (t.left + t.width / 2) - (a.left + a.width / 2), dy = (t.top + t.height / 2) - (a.top + a.height * .08), sc = Math.max(0.06, Math.min(0.16, t.width * 1.1 / a.width));
+      const an = fly.animate([
+        { transform: "translate(0,0) scale(1) rotate(0deg)", opacity: 1, offset: 0 },
+        { transform: "translate(0,-22px) scale(1.04) rotate(-2deg)", opacity: 1, offset: .2, easing: "cubic-bezier(.5,0,.8,.4)" },
+        { transform: "translate(" + dx * .55 + "px," + (dy * .35 - 40) + "px) scale(" + (sc + .3) + ") rotate(8deg)", opacity: 1, offset: .62 },
+        { transform: "translate(" + dx + "px," + dy + "px) scale(" + sc + ") rotate(14deg)", opacity: .85, offset: 1 }
+      ], { duration: 950, easing: "cubic-bezier(.45,.05,.55,.95)", fill: "forwards" });
+      const done = function () {
+        src.style.visibility = ""; fly.remove(); tgt.classList.remove("bagpop"); void tgt.offsetWidth; tgt.classList.add("bagpop");
+        setTimeout(function () { tgt.classList.remove("bagpop"); }, 600);
+      };
+      an.onfinish = done; an.oncancel = done;
+    } catch (err) {}
+  }
   g("povAdd").onclick = function () {
+    flyToCart();
     const e = entries[pi]; addToCart(e.p.id, psize, 1, e.p.colors[e.c].name);
     toast("Added: " + e.p.name + " · " + e.p.colors[e.c].name + " (" + psize + ")");
     added = true; povRender();
-    setTimeout(closePov, 800);          // back to the rack
+    setTimeout(closePov, 900);          // back to the rack
   };
   window.addEventListener("keydown", function (ev) { if (pov.hidden) return; if (ev.key === "Escape") closePov(); if (ev.key === "ArrowLeft") openPov(pi - 1); if (ev.key === "ArrowRight") openPov(pi + 1); });
 
