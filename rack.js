@@ -26,6 +26,16 @@
   const viewport = document.getElementById("viewport");
   const track = document.getElementById("track");
   const items = [];
+  // on a phone or tablet the mannequin and the cart are not on screen next to the rack, so take the person to them
+  function goTo(id) {
+    if (!(window.matchMedia && window.matchMedia("(max-width: 1100px), (pointer: coarse)").matches)) return;
+    const el = document.getElementById(id); if (!el || el.hidden) return;
+    const r = el.getBoundingClientRect(), vh = window.innerHeight;
+    if (id === "fitside" ? (r.top >= 0 && r.bottom <= vh) : (r.top >= (document.getElementById("nav") ? document.getElementById("nav").offsetHeight : 0) && r.top < vh * .5)) return;   // already in view
+    const nav = document.getElementById("nav"), nh = nav ? nav.offsetHeight : 0;   // the menu bar is fixed, so keep the target clear of it
+    const y = id === "fitside" ? r.top + scrollY - Math.max(nh + 8, (vh - r.height) / 2) : r.top + scrollY - nh - 12;
+    try { window.scrollTo({ top: Math.max(0, y), behavior: "smooth" }); } catch (e) { window.scrollTo(0, Math.max(0, y)); }
+  }
   entries.forEach(function (e, i) {
     const p = e.p, c0 = e.c;
     const it = document.createElement("div");
@@ -48,10 +58,11 @@
       b.addEventListener("keydown", function (ev) { ev.stopPropagation(); });
       acts.appendChild(b); return b;
     };
-    const wearB = mk("wear", "Try it on the mannequin", '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3.4"/><path d="M5 21v-2.5a5.5 5.5 0 0 1 5.5-5.5h3a5.5 5.5 0 0 1 5.5 5.5V21"/></svg>', function () { window.mqTry(p, c0); });
+    const wearB = mk("wear", "Try it on the mannequin", '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3.4"/><path d="M5 21v-2.5a5.5 5.5 0 0 1 5.5-5.5h3a5.5 5.5 0 0 1 5.5 5.5V21"/></svg>', function () { window.mqTry(p, c0); goTo("fitside"); });
     if (!(p.colors[c0].mq || p.colors[c0].look)) wearB.classList.add("off");
     mk("buy", "Add to cart", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5h14l-1.1 11.5H6.1L5 8.5z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/><path class="ck" d="M9.2 14.2l2.1 2.1 3.6-3.9"/></svg>', function (b) {
       addToCart(p.id, sugSize(p), 1, p.colors[c0].name);
+      goTo("cartBand");
       b.classList.add("done"); clearTimeout(b._t); b._t = setTimeout(function () { b.classList.remove("done"); }, 1300);
     });
     it.appendChild(acts);
