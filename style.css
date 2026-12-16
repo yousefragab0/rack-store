@@ -854,3 +854,16 @@ body.cartpg .err { color: #e08a7a; }
 /* v125 cart cards pick what the mannequin wears */
 .cb-c { cursor: pointer; transition: border-color .2s, box-shadow .2s; }
 .cb-c.worn { border-color: var(--gold2); box-shadow: 0 0 0 1px var(--gold2), 0 6px 20px rgba(0,0,0,.6); }
+
+/* v127 two icon buttons under every piece: put it on the mannequin / add it to the cart */
+.item .acts { position: relative; z-index: 5; display: flex; justify-content: center; gap: 12px; margin-top: 6px; }
+.act { width: 40px; height: 40px; padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; background: rgba(10,9,6,.88); border: 1px solid var(--gold); color: var(--gold2); box-shadow: 0 4px 14px rgba(0,0,0,.6); transition: transform .15s, background .2s, color .2s, opacity .2s; -webkit-tap-highlight-color: transparent; }
+.act svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.act:hover, .act:focus-visible { background: var(--gold); color: #0a0906; transform: translateY(-2px); outline: none; }
+.act.wear.on { background: var(--gold2); color: #0a0906; }
+.act.off { opacity: .32; cursor: default; }
+.act.off:hover { background: rgba(10,9,6,.88); color: var(--gold2); transform: none; }
+.act .ck { stroke-dasharray: 14; stroke-dashoffset: 14; transition: stroke-dashoffset .25s; }
+.act.buy.done { background: var(--gold2); color: #0a0906; }
+.act.buy.done .ck { stroke-dashoffset: 0; }
+@media (max-width: 700px) { .act { width: 36px; height: 36px; } .act svg { width: 18px; height: 18px; } .item .acts { gap: 10px; } }

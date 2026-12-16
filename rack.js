@@ -41,6 +41,20 @@
     const rt = document.createElement("div"); rt.className = "rtag"; rt.innerHTML = "<small>EGP</small>" + p.price.toLocaleString("en-US");
     sw.querySelector(".art").appendChild(rt);
     it.appendChild(sw);
+    const acts = document.createElement("div"); acts.className = "acts";
+    const mk = function (cls, label, svg, fn) {
+      const b = document.createElement("button"); b.type = "button"; b.className = "act " + cls; b.setAttribute("aria-label", label); b.innerHTML = svg;
+      b.addEventListener("click", function (ev) { ev.stopPropagation(); if (it._dragged) return; fn(b); });
+      b.addEventListener("keydown", function (ev) { ev.stopPropagation(); });
+      acts.appendChild(b); return b;
+    };
+    const wearB = mk("wear", "Try it on the mannequin", '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3.4"/><path d="M5 21v-2.5a5.5 5.5 0 0 1 5.5-5.5h3a5.5 5.5 0 0 1 5.5 5.5V21"/></svg>', function () { window.mqTry(p, c0); });
+    if (!(p.colors[c0].mq || p.colors[c0].look)) wearB.classList.add("off");
+    mk("buy", "Add to cart", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5h14l-1.1 11.5H6.1L5 8.5z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/><path class="ck" d="M9.2 14.2l2.1 2.1 3.6-3.9"/></svg>', function (b) {
+      addToCart(p.id, sugSize(p), 1, p.colors[c0].name);
+      b.classList.add("done"); clearTimeout(b._t); b._t = setTimeout(function () { b.classList.remove("done"); }, 1300);
+    });
+    it.appendChild(acts);
     track.appendChild(it);
     items.push({ el: it, p: p, c: c0 });
     function activate() {
@@ -217,13 +231,24 @@
       w.appendChild(b);
     });
     g("mqSel").textContent = (MQ.top || MQ.bot) ? "" : "Add pieces to your cart and they show up here.";
-    items.forEach(function (o) { o.el.classList.toggle("sel", !!sel && o.p === sel.p && o.c === sel.c); });
+    items.forEach(function (o) {
+      o.el.classList.toggle("sel", !!sel && o.p === sel.p && o.c === sel.c);
+      const on = (MQ.top && MQ.top.p === o.p && MQ.top.c === o.c) || (MQ.bot && MQ.bot.p === o.p && MQ.bot.c === o.c);
+      const w = o.el.querySelector(".act.wear"); if (w) w.classList.toggle("on", !!on);
+    });
   }
   // the mannequin wears what is in the cart: the latest top and the latest bottom that have a fitting-room photo
-  const PK = { top: null, bot: null }; let PV = null;   // PK: the cart piece you tapped; PV: the product open in the popup
+  const PK = { top: null, bot: null }, TRY = { top: null, bot: null }; let PV = null;   // TRY: the piece you put on straight from the rack   // PK: the cart piece you tapped; PV: the product open in the popup
   window.mqPick = function (id, color) {
     const p = byId(id); if (!p) return; const ci = colorIndex(p, color); if (!worn(p.colors[ci])) return;
-    PK[isBot(p) ? "bot" : "top"] = { id: id, color: p.colors[ci].name }; mqFromCart();
+    const sl = isBot(p) ? "bot" : "top"; TRY[sl] = null;
+    PK[sl] = { id: id, color: p.colors[ci].name }; mqFromCart();
+  };
+  window.mqTry = function (p, ci) {
+    if (!worn(p.colors[ci])) return;
+    const sl = isBot(p) ? "bot" : "top", t = TRY[sl];
+    TRY[sl] = (t && t.p === p && t.c === ci) ? null : { p: p, c: ci };   // tap again to take it off
+    mqFromCart();
   };
   function mqFromCart() {
     let top = null, bot = null, topPk = false, botPk = false, cart = [];
@@ -236,6 +261,7 @@
       if (slot === "bot") { if (!botPk) bot = o; if (picked) { bot = o; botPk = true; } }
       else { if (!topPk) top = o; if (picked) { top = o; topPk = true; } }
     });
+    if (TRY.top) top = TRY.top; if (TRY.bot) bot = TRY.bot;
     if (PV && worn(PV.p.colors[PV.c])) { if (isBot(PV.p)) bot = { p: PV.p, c: PV.c }; else top = { p: PV.p, c: PV.c }; }   // the product you are viewing: the mannequin tries it on
     if (top && bot && !!top.p.colors[top.c].mq !== !!bot.p.colors[bot.c].mq) { if (top.p.colors[top.c].mq) bot = null; else top = null; }   // the old and the new mannequin photos do not mix
     const same = function (a, b) { return (!a && !b) || (a && b && a.p === b.p && a.c === b.c); };
