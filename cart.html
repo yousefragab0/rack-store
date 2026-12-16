@@ -63,7 +63,8 @@
       const box = document.querySelector(".cart-mq .fq"); if (!box) return;
       let b = box.querySelector(".turn-sign");
       if (!b) { b = document.createElement("div"); b.className = "turn-sign"; b.setAttribute("aria-hidden", "true"); b.innerHTML = '<svg viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"><ellipse class="rg" cx="100" cy="22" rx="96" ry="16"/><path class="ar" d="M95 33l9 5-9 5"/></svg>'; box.appendChild(b); box.addEventListener("pointerdown", function () { b.classList.add("used"); }); }
-      b.classList.toggle("show", !!sc);
+      if (!sc) { clearTimeout(b._t); b._on = false; b.classList.remove("show"); }
+      else if (!b._on) { b._on = true; b.classList.add("show"); clearTimeout(b._t); b._t = setTimeout(function () { b.classList.remove("show"); }, 15000); }   // 15 seconds, then it goes
     })();
     if (sc) ["f", "b", "l", "r"].forEach(function (v) { const o = mqScene(tc, bc, v); new Image().src = o.base; if (o.over) new Image().src = o.over; });
   }
