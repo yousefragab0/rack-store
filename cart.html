@@ -62,7 +62,7 @@
     (function () {
       const box = document.querySelector(".cart-mq .fq"); if (!box) return;
       let b = box.querySelector(".turn-sign");
-      if (!b) { b = document.createElement("div"); b.className = "turn-sign"; b.setAttribute("aria-hidden", "true"); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12c0-2 3.8-3.6 8.5-3.6s8.5 1.6 8.5 3.6-3.8 3.6-8.5 3.6"/><path d="M12 15.6l-2.6-2.1M12 15.6l-2.6 2.1"/><path d="M12 4.2v2.2M9 5.2l1.1 1.4M15 5.2l-1.1 1.4" opacity=".55"/></svg>'; box.appendChild(b); box.addEventListener("pointerdown", function () { b.classList.add("used"); }); }
+      if (!b) { b = document.createElement("div"); b.className = "turn-sign"; b.setAttribute("aria-hidden", "true"); b.innerHTML = '<svg viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"><ellipse class="rg" cx="100" cy="22" rx="96" ry="16"/><path class="ar" d="M95 33l9 5-9 5"/></svg>'; box.appendChild(b); box.addEventListener("pointerdown", function () { b.classList.add("used"); }); }
       b.classList.toggle("show", !!sc);
     })();
     if (sc) ["f", "b", "l", "r"].forEach(function (v) { const o = mqScene(tc, bc, v); new Image().src = o.base; if (o.over) new Image().src = o.over; });

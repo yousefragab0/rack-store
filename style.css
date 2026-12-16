@@ -875,3 +875,19 @@ body.cartpg .err { color: #e08a7a; }
 .turn-sign svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 @keyframes turnHint { 0%,100% { box-shadow: 0 0 0 0 rgba(212,175,55,.45); } 50% { box-shadow: 0 0 0 10px rgba(212,175,55,0); } }
 @media (prefers-reduced-motion: reduce) { .turn-sign.show { animation: none; } }
+
+/* v131 the sign is a ring around the mannequin's feet: it turns, so the ring says so */
+.turn-sign { left: -3%; right: -3%; bottom: -1%; width: auto; height: 15%; border-radius: 0; background: none; border: 0; display: block; transform: none; z-index: 8; }
+.turn-sign.show { animation: none; opacity: 1; transform: none; }
+.turn-sign.used { opacity: .65; }
+.turn-sign svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--gold2); }
+.turn-sign .rg { stroke-width: 2.2; stroke-dasharray: 7 9; stroke-linecap: round; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 4px rgba(212,175,55,.55)); animation: ringGo 3s linear infinite; }
+.turn-sign .ar { stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.turn-sign.used .rg { animation: none; }
+@keyframes ringGo { to { stroke-dashoffset: -64; } }
+@media (prefers-reduced-motion: reduce) { .turn-sign .rg { animation: none; } }
+/* v132 the ring fades in and out, again and again */
+.turn-sign.show, .turn-sign.show.used { opacity: 0; animation: ringBlink 2.8s ease-in-out infinite; }
+@keyframes ringBlink { 0%, 100% { opacity: 0; } 25%, 65% { opacity: 1; } }
+.turn-sign.show.used .rg { animation: ringGo 3s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .turn-sign.show, .turn-sign.show.used { animation: none; opacity: 1; } }
