@@ -914,3 +914,10 @@ body.cartpg .err { color: #e08a7a; }
 #footer .links2 { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 20px; margin: 4px 0 14px; }
 #footer .links2 a { color: var(--gold2); font-size: 13px; letter-spacing: .06em; text-decoration: none; border-bottom: 1px solid transparent; }
 #footer .links2 a:hover { border-bottom-color: var(--gold2); }
+
+/* v138 cart: sold out line, order sent note */
+.line.gone { opacity: .6; border-color: #7a3a2a !important; }
+.line.gone .meta { color: #e08a7a; }
+.form .sent { margin-top: 14px; padding: 14px 16px; border: 1px solid var(--gold); border-radius: 12px; background: #14110a; display: grid; gap: 4px; }
+.form .sent b { color: var(--gold2); }
+.form .sent span { color: var(--mut); font-size: 13px; line-height: 1.5; }

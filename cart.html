@@ -4,7 +4,21 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cart | VÆRIX</title>
-<link rel="stylesheet" href="style.css">
+<meta name="theme-color" content="#050505">
+<meta name="description" content="Your VÆRIX cart. Send your order on WhatsApp and pay on delivery.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="VÆRIX">
+<meta property="og:title" content="Cart | VÆRIX">
+<meta property="og:description" content="Your VÆRIX cart. Send your order on WhatsApp and pay on delivery.">
+<meta property="og:image" content="https://yousefragab0.github.io/rack-store/og.jpg">
+<meta property="og:url" content="https://yousefragab0.github.io/rack-store/cart.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Cart | VÆRIX">
+<meta name="twitter:description" content="Your VÆRIX cart. Send your order on WhatsApp and pay on delivery.">
+<meta name="twitter:image" content="https://yousefragab0.github.io/rack-store/og.jpg">
+<link rel="stylesheet" href="style.css?v=137">
 </head>
 <body class="cartpg">
 <div id="announce"></div>
@@ -20,9 +34,9 @@
   </div>
 </div>
 <div id="footer"></div>
-<script src="products.js"></script>
-<script src="garments.js"></script>
-<script src="cart.js"></script>
+<script src="products.js?v=137"></script>
+<script src="garments.js?v=137"></script>
+<script src="cart.js?v=137"></script>
 <script>
   buildChrome("");
   const content = document.getElementById("content");
@@ -152,6 +166,8 @@
       mid.querySelector(".nm").textContent = p.name;
       mid.querySelector(".meta").textContent = (p.colors.length > 1 || it.color ? it.color + " · " : "") + "Size " + it.size + " · " + fmt(p.price);
       mid.querySelector(".qty span").textContent = it.qty;
+      const colX = p.colors[colorIndex(p, it.color)], gone = isOut(colX, it.size) || allOut(p, colX);   // sold out since it was added
+      if (gone) { row.classList.add("gone"); mid.querySelector(".meta").textContent += " · SOLD OUT, please remove it"; }
       mid.querySelector(".m").onclick = function () { it.qty = Math.max(1, it.qty - 1); saveCart(cart); render(); };
       mid.querySelector(".pl").onclick = function () { it.qty = Math.min(20, it.qty + 1); saveCart(cart); render(); };
       mid.querySelector(".rm").onclick = function () { cart.splice(idx, 1); saveCart(cart); render(); };
@@ -181,6 +197,7 @@
       if (!n) { err.textContent = "Please enter your name."; return; }
       if (!/^01[0125][0-9]{8}$/.test(ph)) { err.textContent = "Please enter a valid Egyptian phone number."; return; }
       if (!ad) { err.textContent = "Please enter your delivery address."; return; }
+      if (cart.some(function (it) { const pp = products.find(function (x) { return x.id === it.id; }); if (!pp) return false; const cc = pp.colors[colorIndex(pp, it.color)]; return isOut(cc, it.size) || allOut(pp, cc); })) { err.textContent = "Some pieces in your cart are sold out. Remove them to continue."; return; }
       err.textContent = "";
       let m = "*New order - VAERIX*\n\n";
       cart.forEach(function (it) {
@@ -189,6 +206,9 @@
       });
       m += "*Total: EGP " + total + "*\n\nName: " + n + "\nPhone: " + ph + "\nAddress: " + ad;
       window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(m), "_blank");
+      let ok = f.querySelector(".sent");
+      if (!ok) { ok = document.createElement("div"); ok.className = "sent"; ok.innerHTML = '<b>Your order is ready in WhatsApp.</b><span>Press send there and we will confirm it with you. Nothing is ordered until you send the message.</span>'; f.appendChild(ok); }
+      try { ok.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e2) {}
     };
     content.appendChild(f);
   }
