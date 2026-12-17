@@ -5,6 +5,8 @@
 //    hex   - the colour (used to draw the garment when there is no photo)
 //    img   - (optional) transparent PNG photo of the FRONT, e.g. img: "hoodie1.png" (photo of it worn on the mannequin)
 //    back  - (optional) transparent PNG photo of the BACK. Without it, the Back button is hidden for photo colours.
+//    out   - (optional) what is SOLD OUT in this colour:  out: ["XL"]  = only size XL is sold out;  out: true  = the whole colour is sold out.
+//            Delete the line when it is back in stock. Example:  { name: "Black", hex: "#111", img: "h-x.webp", out: ["S", "XL"] }
 // A colour with no img is drawn by the code (front and back are both drawn).
 const CATEGORIES = {
   hoodies: { title: "Hoodies",  sizes: ["S", "M", "L", "XL"],       defaultSize: "M" },
@@ -68,5 +70,18 @@ const products = [
     colors: [ { name: "Black", mq: "trk2", side: "trk2", hex: "#1d1d20", img: "h-trk2.webp", back: "n-trk2-back.webp" } ],
     desc: "Oversized high-neck track jacket with elastic cuffs and an embroidered chest logo." }
 ];
+// (don't touch) is this size sold out in this colour?  (size left out = is the whole colour sold out?)
+function isOut(c, size) {
+  if (!c || !c.out) return false;
+  if (c.out === true) return true;
+  if (size == null) return false;
+  return c.out.indexOf(String(size)) >= 0;
+}
+function allOut(p, c) {
+  if (!c || !c.out) return false;
+  if (c.out === true) return true;
+  const L = (CATEGORIES[p.cat] || { sizes: [] }).sizes;
+  return L.length > 0 && L.every(function (z) { return c.out.indexOf(String(z)) >= 0; });
+}
 // (don't touch) the first colour is the default one
 products.forEach(function (p) { p.color = p.colors[0].hex; });

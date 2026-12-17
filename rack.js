@@ -50,6 +50,7 @@
     sw.appendChild(garmentNode(variant(p, c0, "front"), { rack: true }));
     const rt = document.createElement("div"); rt.className = "rtag"; rt.innerHTML = "<small>EGP</small>" + p.price.toLocaleString("en-US");
     sw.querySelector(".art").appendChild(rt);
+    if (i >= 4) Array.prototype.forEach.call(sw.querySelectorAll("img"), function (im) { im.loading = "lazy"; im.decoding = "async"; });   // the pieces far along the rail load when you get near them
     it.appendChild(sw);
     const acts = document.createElement("div"); acts.className = "acts";
     const mk = function (cls, label, svg, fn) {
@@ -62,6 +63,7 @@
     if (!(p.colors[c0].mq || p.colors[c0].look)) wearB.classList.add("off");
     mk("buy", "Add to cart", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5h14l-1.1 11.5H6.1L5 8.5z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/><path class="ck" d="M9.2 14.2l2.1 2.1 3.6-3.9"/></svg>', function () { openPov(i); });   // the bag opens the product page: pick the size, then add to cart
     it.appendChild(acts);
+    if (allOut(p, p.colors[c0])) { it.classList.add("soldout"); const st = document.createElement("div"); st.className = "sold-tag"; st.textContent = "SOLD OUT"; it.appendChild(st); }
     track.appendChild(it);
     items.push({ el: it, p: p, c: c0 });
     function activate() {
@@ -240,6 +242,7 @@
     }
     b.classList.toggle("show", !!on && !ringGone);
   }
+  const mqPre = {};
   function mqRender() {
     const tc = MQ.top ? MQ.top.p.colors[MQ.top.c] : null, bc = MQ.bot ? MQ.bot.p.colors[MQ.bot.c] : null;
     const sc = mqScene(tc, bc, mqView);
@@ -251,7 +254,10 @@
     setLay("mqTop", fullSrc ? "" : (MQ.top ? cutOf(tc) : ""));
     mqHas = !!sc;
     mqBadge(mqHas);
-    if (sc) ["f", "b", "l", "r"].forEach(function (v) { const o = mqScene(tc, bc, v); new Image().src = o.base; if (o.over) new Image().src = o.over; });
+    if (sc) {   // the other three angles load a moment later, so the one you see paints first; each set only once
+      const key = (tc ? tc.name + (tc.mq || "") : "") + "|" + (bc ? bc.name + (bc.mq || "") : "");
+      if (!mqPre[key]) { mqPre[key] = 1; setTimeout(function () { ["f", "b", "l", "r"].forEach(function (v) { const o = mqScene(tc, bc, v); if (!o) return; new Image().src = o.base; if (o.over) new Image().src = o.over; }); }, 700); }
+    }
     const w = g("mqWear"); w.innerHTML = "";
     [["Top", "top"], ["Bottom", "bot"]].forEach(function (s) {
       const o = MQ[s[1]]; if (!o) return;
@@ -308,7 +314,10 @@
     let H = 175, W = 70;
     try { H = +localStorage.getItem("vx_h") || 175; W = +localStorage.getItem("vx_w") || 70; } catch (e) {}
     const L = CC(p).sizes, n = L.length, score = (W - 70) / 12 + (H - 175) / 15 * 0.5;
-    return L[Math.max(0, Math.min(n - 1, Math.round((n - 1) / 3 * (1 + score))))];
+    const i0 = Math.max(0, Math.min(n - 1, Math.round((n - 1) / 3 * (1 + score))));
+    const col = (typeof entries !== "undefined" && typeof pi !== "undefined" && entries[pi] && entries[pi].p === p) ? p.colors[entries[pi].c] : p.colors[0];
+    for (let d = 0; d < n; d++) { for (const j of [i0 - d, i0 + d]) { if (j >= 0 && j < n && !isOut(col, L[j])) return L[j]; } }   // the size that fits you, or the nearest one that is in stock
+    return L[i0];
   }
   (function () {
     let H = 175, W = 70;
@@ -415,11 +424,15 @@
     Array.prototype.forEach.call(vw.children, function (b) { b.className = b.dataset.v === pview ? "on" : ""; b.onclick = function () { pview = b.dataset.v; povRender(); }; });
     const sz = g("povSizes"); sz.innerHTML = "";
     const L = CC(p).sizes; if (L.indexOf(psize) < 0) psize = sugSize(p);
+    const colo = p.colors[e.c];
+    if (isOut(colo, psize) && !allOut(p, colo)) { const ok = L.filter(function (z) { return !isOut(colo, z); }); if (ok.length) psize = ok[0]; }
     L.forEach(function (s) {
-      const b = document.createElement("button"); b.type = "button"; b.textContent = s; if (s === psize) b.className = "on";
+      const b = document.createElement("button"); b.type = "button"; b.textContent = s; if (s === psize && !allOut(p, colo)) b.className = "on";
+      if (isOut(colo, s)) { b.className = (b.className + " out").trim(); b.disabled = true; b.setAttribute("aria-label", s + " sold out"); }
       b.onclick = function () { psize = s; added = false; povRender(); }; sz.appendChild(b);
     });
-    const ab = g("povAdd"); ab.textContent = added ? "Added to cart ✓" : "Add to Cart"; ab.classList.toggle("done", added);
+    const ab = g("povAdd"), gone = allOut(p, colo);
+    ab.textContent = gone ? "Sold out" : (added ? "Added to cart ✓" : "Add to Cart"); ab.classList.toggle("done", added && !gone); ab.disabled = gone; ab.classList.toggle("soldbtn", gone);
     g("povNote").textContent = worn(c) ? "" : "No fitting-room photo for this piece yet.";
   }
   const fitEl = g("fitside"), fitHome = document.createComment("mq-home");
@@ -470,6 +483,7 @@
     } catch (err) {}
   }
   g("povAdd").onclick = function () {
+    const e0 = entries[pi]; if (isOut(e0.p.colors[e0.c], psize) || allOut(e0.p, e0.p.colors[e0.c])) return;   // sold out: nothing is added
     flyToCart();
     const e = entries[pi]; addToCart(e.p.id, psize, 1, e.p.colors[e.c].name);
     toast("Added: " + e.p.name + " · " + e.p.colors[e.c].name + " (" + psize + ")");

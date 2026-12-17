@@ -903,3 +903,14 @@ body.cartpg .err { color: #e08a7a; }
 /* v135 the bag bounces when a piece lands in it */
 .bagpop { animation: bagPop .55s cubic-bezier(.3,1.6,.5,1); }
 @keyframes bagPop { 0% { transform: scale(1); } 35% { transform: scale(1.35) rotate(-8deg); } 65% { transform: scale(.92) rotate(4deg); } 100% { transform: scale(1); } }
+
+/* v136 sold out */
+.item.soldout .sway { opacity: .45; filter: grayscale(.8); }
+.item .sold-tag { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%) rotate(-8deg); z-index: 4; padding: 7px 14px; border: 1.5px solid var(--gold2); border-radius: 4px; background: rgba(8,7,4,.88); color: var(--gold2); font: 700 12px/1 "Segoe UI", Helvetica, Arial, sans-serif; letter-spacing: .22em; pointer-events: none; white-space: nowrap; }
+#povSizes button.out { opacity: .35; text-decoration: line-through; cursor: not-allowed; }
+#povAdd.soldbtn { background: #1a1812; color: #8f866f; border: 1px solid #3a3015; cursor: not-allowed; box-shadow: none; }
+
+/* v137 footer links to the info page */
+#footer .links2 { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 20px; margin: 4px 0 14px; }
+#footer .links2 a { color: var(--gold2); font-size: 13px; letter-spacing: .06em; text-decoration: none; border-bottom: 1px solid transparent; }
+#footer .links2 a:hover { border-bottom-color: var(--gold2); }
