@@ -71,7 +71,7 @@ function buildChrome(active) {
     let h = "";
     if (INSTAGRAM) h += '<a href="' + INSTAGRAM + '" target="_blank" rel="noopener" aria-label="Instagram">' + ICON.ig + '</a>';
     if (WHATSAPP_NUMBER) h += '<a href="https://wa.me/' + WHATSAPP_NUMBER + '" target="_blank" rel="noopener" aria-label="WhatsApp">' + ICON.wa + '</a>';
-    foot.innerHTML = '<div class="logo">VÆRIX</div><div class="soc">' + h + '</div><div class="links2"><a href="info.html#about">About</a><a href="info.html#sizes">Size guide</a><a href="info.html#shipping">Shipping &amp; returns</a><a href="info.html#contact">Contact</a></div><div class="copy">© 2026 VÆRIX. All rights reserved.</div>';
+    foot.innerHTML = '<div class="logo">VÆRIX</div><div class="soc">' + h + '</div><div class="links2"><a href="info.html#about">About</a><a href="info.html#sizes">Size guide</a><a href="info.html#shipping">Shipping &amp; returns</a><a href="info.html#contact">Contact</a><a href="privacy.html">Privacy</a></div><div class="copy">© 2026 VÆRIX. All rights reserved.</div>';
   }
   updateBadge();
 }
