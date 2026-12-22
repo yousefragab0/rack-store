@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cart | VÆRIX</title>
+<meta name="theme-color" content="#050505">
+<meta name="description" content="Your VÆRIX cart. Place your order and pay on delivery.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="VÆRIX">
+<meta property="og:title" content="Cart | VÆRIX">
+<meta property="og:description" content="Your VÆRIX cart. Place your order and pay on delivery.">
+<meta property="og:image" content="https://yousefragab0.github.io/rack-store/og.jpg">
+<meta property="og:url" content="https://yousefragab0.github.io/rack-store/cart.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Cart | VÆRIX">
+<meta name="twitter:description" content="Your VÆRIX cart. Place your order and pay on delivery.">
+<meta name="twitter:image" content="https://yousefragab0.github.io/rack-store/og.jpg">
+<script>try{if(localStorage.getItem("vx_lang")==="ar"){document.documentElement.lang="ar";document.documentElement.className+=" ar"}}catch(e){}</script>
+<link rel="stylesheet" href="style.css?v=150">
+</head>
+<body class="cartpg">
+<div id="announce"></div>
+<div id="nav"></div>
+<div class="wrap">
+  <h1>Your cart</h1>
+  <div class="cartwrap">
+    <aside class="cart-mq">
+      <div class="fq"><div class="fq-in" id="cqIn"><img id="cqBase" src="base.webp" alt=""><img id="cqBot" alt=""><img id="cqTop" alt=""><img id="cqFull" class="full" alt=""><img id="cqFull2" class="full" alt=""><img id="cqOver" class="full" alt=""><img id="cqOver2" class="full" alt=""></div></div>
+      <div class="cq-note" id="cqNote">Your mannequin</div>
+    </aside>
+    <div id="content"></div>
+  </div>
+</div>
+<div id="footer"></div>
+<script src="products.js?v=150"></script>
+<script src="garments.js?v=150"></script>
+<script src="cart.js?v=150"></script>
+<script src="i18n.js?v=150"></script>
+<script>
+  buildChrome("");
+  const content = document.getElementById("content");
+  function worn(c) { return !!(c && (c.mq || c.look)); }
+  function cutOf(c) { return c && c.look ? "w-" + c.look.replace(/^look-/, "").replace(/\.jpg$/, ".webp") : ""; }
+  function lay(id, src) { const im = document.getElementById(id); if (!src) { im.removeAttribute("src"); im.style.display = "none"; return; } if (im.getAttribute("src") !== src) im.src = src; im.style.display = "block"; }
+  const pick = { top: "", bot: "" };
+  let cqTop = null, cqBot = null, cqAng = 0, cqView = "f", cqHas = false, cqDown = false;
+  const CQL = ["cqFull", "cqFull2", "cqOver", "cqOver2"], CQF = { cqFull: 1, cqOver: 1 };
+  const gid = function (id) { return document.getElementById(id); };
+  function fadeLay(id, src) {
+    const a = gid(id), b = gid(id + "2"), front = a.dataset.f === "2" ? b : a, back = front === a ? b : a;
+    if (!src) { [a, b].forEach(function (e) { e.removeAttribute("src"); e.style.display = "none"; e.style.opacity = ""; }); return; }
+    if (front.getAttribute("src") === src && front.style.display === "block") return;
+    if (front.style.display !== "block") { front.src = src; front.style.display = "block"; front.style.transition = "none"; front.style.opacity = "1"; back.style.display = "none"; return; }
+    back.style.transition = "none"; back.style.opacity = "0"; back.style.display = "block"; back.src = src;
+    a.dataset.f = back === b ? "2" : "1";
+    const go = function () {
+      if ((a.dataset.f === "2" ? b : a) !== back) return;
+      back.style.transition = "opacity .12s linear"; back.style.opacity = "1";
+      front.style.transition = "opacity .12s linear"; front.style.opacity = "0";
+      setTimeout(function () { if (front !== (a.dataset.f === "2" ? b : a)) front.style.display = "none"; }, 170);
+    };
+    if (back.decode) back.decode().then(go, go); else back.onload = go;
+  }
+  const cqQuad = function () { const ts = cqTop && cqTop.c.side, bs = cqBot && cqBot.c.side; return !!((cqTop && !cqBot && ts) || (cqBot && !cqTop && bs) || (cqTop && cqBot && ts && bs)); };
+  function cqRender() {
+    const tc = cqTop ? cqTop.c : null, bc = cqBot ? cqBot.c : null;
+    const sc = mqScene(tc, bc, cqView);
+    const fullSrc = sc ? sc.base : (cqTop ? fullOf(tc, bc) : (cqBot ? fullBotOf(bc) : ""));
+    fadeLay("cqFull", fullSrc); fadeLay("cqOver", sc ? sc.over : "");
+    gid("cqBase").style.display = fullSrc ? "none" : "block";
+    lay("cqBot", fullSrc ? "" : (cqBot ? cutOf(bc) : "")); lay("cqTop", fullSrc ? "" : (cqTop ? cutOf(tc) : ""));
+    cqHas = !!sc;
+    (function () {
+      const box = document.querySelector(".cart-mq .fq"); if (!box) return;
+      let gone = false; try { gone = sessionStorage.getItem("vx_turned") === "1"; } catch (e) {}
+      let b = box.querySelector(".turn-sign");
+      if (!b) {
+        b = document.createElement("div"); b.className = "turn-sign"; b.setAttribute("aria-hidden", "true");
+        b.innerHTML = '<svg viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"><ellipse class="rg" cx="100" cy="22" rx="96" ry="16"/><path class="ar" d="M95 33l9 5-9 5"/></svg>';
+        box.appendChild(b);
+        let x0 = null;
+        box.addEventListener("pointerdown", function (ev) { x0 = ev.clientX; });
+        box.addEventListener("pointermove", function (ev) {
+          if (x0 === null || Math.abs(ev.clientX - x0) < 5) return;
+          x0 = null; b._gone = true; try { sessionStorage.setItem("vx_turned", "1"); } catch (e) {}
+          b.classList.remove("show");
+        });
+        box.addEventListener("pointerup", function () { x0 = null; });
+      }
+      b.classList.toggle("show", !!sc && !gone && !b._gone);
+    })();
+    if (sc) ["f", "b", "l", "r"].forEach(function (v) { const o = mqScene(tc, bc, v); new Image().src = o.base; if (o.over) new Image().src = o.over; });
+  }
+  function cqSetAng(a) {
+    cqAng = ((a % 360) + 360) % 360;
+    let view, rot, scx = 1;
+    if (cqQuad()) {
+      const q = Math.round(cqAng / 90), d = (cqAng - q * 90) * Math.PI / 180, ws = 0.55, c = Math.cos(d), s = Math.sin(d);
+      view = ["f", "l", "b", "r"][q % 4];
+      scx = q % 2 === 0 ? 1 + 0.5 * (Math.sqrt(c * c + ws * ws * s * s) - 1) : 1 + 0.2 * (Math.sqrt(ws * ws * c * c + s * s) / ws - 1);
+      rot = 0;
+    } else { const back = cqAng > 90 && cqAng < 270; view = back ? "b" : "f"; rot = back ? cqAng - 180 : (cqAng > 270 ? cqAng - 360 : cqAng); }
+    if (view !== cqView) { cqView = view; cqRender(); }
+    CQL.forEach(function (id) { gid(id).style.transform = scx !== 1 ? "scaleX(" + scx.toFixed(3) + ")" : "perspective(900px) rotateY(" + rot.toFixed(1) + "deg)"; });
+  }
+  let cqOff = 0, cqCur = 0, cqRaf = 0;
+  const cqTarget = function () { return cqOff - (window.scrollY || document.documentElement.scrollTop || 0) * 1.2; };
+  function cqStep() {
+    cqRaf = 0;
+    if (!cqHas || cqDown) return;
+    const tg = cqTarget(), diff = tg - cqCur;
+    cqCur = Math.abs(diff) < 0.05 ? tg : cqCur + diff * 0.2;
+    cqSetAng(cqCur);
+    if (cqCur !== tg) cqRaf = requestAnimationFrame(cqStep);
+  }
+  function cqRebase() { cqOff = cqAng + (window.scrollY || 0) * 1.2; cqCur = cqAng; }
+  (function () {
+    const box = document.querySelector(".cart-mq .fq"); let down = false, x0 = 0, a0 = 0;
+    box.addEventListener("pointerdown", function (ev) { if (!cqHas) return; cqDown = true; down = true; x0 = ev.clientX; a0 = cqAng; try { box.setPointerCapture(ev.pointerId); } catch (e) {} });
+    box.addEventListener("pointermove", function (ev) { if (down) cqSetAng(a0 - (ev.clientX - x0) * 0.9); });
+    const up = function () { if (!down) return; down = false; cqDown = false; cqRebase(); };
+    box.addEventListener("pointerup", up); box.addEventListener("pointercancel", up);
+  })();
+  function dressCart(cart) {
+    let top = null, bot = null;
+    cart.forEach(function (it) {
+      const p = products.find(function (x) { return x.id === it.id; }); if (!p) return;
+      const c = p.colors[colorIndex(p, it.color)]; if (!worn(c)) return;
+      const slot = p.type === "pants" ? "bot" : "top", key = it.id + "|" + it.color;
+      const o = { p: p, c: c };
+      if (slot === "bot") { if (!bot || pick.bot === key || pick.bot === "" ) bot = o; } else { if (!top || pick.top === key || pick.top === "") top = o; }
+    });
+    if (top && bot && !!top.c.mq !== !!bot.c.mq) { if (top.c.mq) bot = null; else top = null; }
+    const same = function (a, b) { return (!a && !b) || (a && b && a.c === b.c); };
+    const changed = !(same(top, cqTop) && same(bot, cqBot));
+    cqTop = top; cqBot = bot;
+    if (changed) { cqAng = 0; cqView = "f"; cqRebase(); CQL.forEach(function (id) { gid(id).style.transform = ""; }); }
+    cqRender();
+    const names = [top, bot].filter(Boolean).map(function (o) { return o.p.name + " · " + o.c.name; });
+    gid("cqNote").textContent = names.length ? "Wearing: " + names.join(" + ") : "Your mannequin";
+    let H = 175, W = 70;
+    try { H = +localStorage.getItem("vx_h") || 175; W = +localStorage.getItem("vx_w") || 70; } catch (e) {}
+    const sy = H / 175, bmi = W / Math.pow(H / 100, 2), wf = Math.max(0.78, Math.min(1.5, 1 + (bmi - 22.5) * 0.04)) * Math.pow(sy, 0.6);
+    gid("cqIn").style.transform = "scale(" + wf.toFixed(3) + "," + sy.toFixed(3) + ")";
+  }
+  function render() {
+    const cart = getCart().filter(function (i) { return products.some(function (p) { return p.id === i.id; }); });
+    content.innerHTML = "";
+    dressCart(cart);
+    if (!cart.length) {
+      content.innerHTML = '<div class="empty">Your cart is empty.<br><a class="btn" href="index.html">Start shopping</a></div>';
+      return;
+    }
+    let total = 0;
+    cart.forEach(function (it, idx) {
+      const p = products.find(function (x) { return x.id === it.id; });
+      total += p.price * it.qty;
+      const row = document.createElement("div"); row.className = "line";
+      const th = document.createElement("div"); th.className = "th"; th.appendChild(garmentNode(variant(p, colorIndex(p, it.color), "front"), { hanger: false }));
+      const mid = document.createElement("div");
+      mid.innerHTML = '<div class="nm"></div><div class="meta"></div><div class="qty"><button class="m" type="button">−</button><span></span><button class="pl" type="button">+</button></div><button class="rm" type="button">Remove</button>';
+      mid.querySelector(".nm").textContent = p.name;
+      const colX = p.colors[colorIndex(p, it.color)], gone = isOut(colX, it.size) || allOut(p, colX);
+      mid.querySelector(".meta").textContent = (p.colors.length > 1 || it.color ? it.color + " · " : "") + "Size " + it.size + " · " + fmt(p.price) + (gone ? " · SOLD OUT, please remove it" : "");
+      mid.querySelector(".qty span").textContent = it.qty;
+      if (gone) row.classList.add("gone");
+      mid.querySelector(".m").onclick = function () { it.qty = Math.max(1, it.qty - 1); saveCart(cart); render(); };
+      mid.querySelector(".pl").onclick = function () { it.qty = Math.min(20, it.qty + 1); saveCart(cart); render(); };
+      mid.querySelector(".rm").onclick = function () { cart.splice(idx, 1); saveCart(cart); render(); };
+      const lp = document.createElement("div"); lp.className = "lp"; lp.textContent = fmt(p.price * it.qty);
+      const slot = p.type === "pants" ? "bot" : "top", key = it.id + "|" + it.color;
+      row.style.cursor = "pointer";
+      if (pick[slot] === key) row.classList.add("sel");
+      row.onclick = function (e) {
+        if (e.target.closest("button")) return;
+        pick[slot] = key; dressCart(cart);
+        Array.prototype.forEach.call(content.querySelectorAll(".line"), function (r) { r.classList.remove("sel"); });
+        row.classList.add("sel");
+        if (innerWidth <= 800) { const m = document.querySelector(".cart-mq"); if (m) m.scrollIntoView({ behavior: "smooth", block: "center" }); }
+      };
+      row.appendChild(th); row.appendChild(mid); row.appendChild(lp);
+      content.appendChild(row);
+    });
+    const FS = FREE_SHIP; let CODE = null;
+    if (FS > 0) {
+      const fb = document.createElement("div"); fb.className = "fsbar";
+      fb.innerHTML = '<div class="fst" id="fsText"></div><div class="fsb"><i id="fsFill"></i></div>';
+      content.appendChild(fb);
+    }
+    const cb = document.createElement("div"); cb.className = "codebox";
+    cb.innerHTML = '<input id="fcode" placeholder="Discount code" autocomplete="off" autocapitalize="characters" maxlength="20"><button type="button" id="fcodeBtn">Apply</button><div class="cmsg" id="codeMsg"></div>';
+    content.appendChild(cb);
+    const sr = document.createElement("div"); sr.className = "subrows";
+    sr.innerHTML = '<div><span>Items</span><span>' + fmt(total) + '</span></div><div id="discRow" hidden><span>Discount</span><span id="discAmt"></span></div><div><span>Delivery</span><span id="shipAmt">Choose your governorate</span></div>';
+    content.appendChild(sr);
+    const t = document.createElement("div"); t.className = "total";
+    t.innerHTML = "<span>Total</span><span id=\"grandAmt\">" + fmt(total) + "</span>";
+    content.appendChild(t);
+    const f = document.createElement("form"); f.className = "form"; f.noValidate = true;
+    f.innerHTML = '<input id="fn" placeholder="Full name" autocomplete="name"><input id="fp" placeholder="Phone (e.g. 01012345678)" inputmode="tel" autocomplete="tel"><div class="prev" id="prev" hidden></div><input id="fe" type="email" placeholder="Email (optional, we send you a copy)" inputmode="email" autocomplete="email">' + '<select id="fg" autocomplete="address-level1"><option value="">Governorate</option>' + Object.keys(SHIPPING_FEE).sort().map(function (g) { return '<option value="' + g + '">' + g + '</option>'; }).join("") + '</select>' + '<textarea id="fa" rows="2" placeholder="Delivery address"></textarea><div class="err" id="err"></div><input type="text" id="fw" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;height:0;width:0"><button class="btn" type="submit">' + (ORDER_ENDPOINT ? "Place order" : "Order via WhatsApp") + '</button>';
+    (function () {
+      var box = f.querySelector("#prev"), seen = {}, shownFor = "", STATUS = { "new": "Received", confirmed: "Confirmed", shipped: "On its way", delivered: "Delivered", cancelled: "Cancelled" };
+      function digits11(v) {
+        var d = String(v || "").replace(/\D/g, "");
+        if (d.length === 12 && d.indexOf("20") === 0) d = "0" + d.slice(2);
+        if (d.length === 10) d = "0" + d;
+        return /^01[0125][0-9]{8}$/.test(d) ? d : "";
+      }
+      function mask(ref) { return "VX-\u2022\u2022\u2022\u2022" + String(ref).slice(-3); }
+      function mineLocal() { try { return JSON.parse(localStorage.getItem("vx_orders") || "[]"); } catch (e) { return []; } }
+      function when(t) {
+        var d = new Date(t); if (isNaN(d)) return "";
+        try { return d.toLocaleDateString(document.documentElement.lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", { day: "numeric", month: "short", year: "numeric" }); } catch (e) { return d.toDateString(); }
+      }
+      function draw(ph) {
+        var list = seen[ph] || [];
+        box.innerHTML = "";
+        if (!list.length) { box.hidden = true; return; }
+        var h = document.createElement("b"); h.textContent = "You already ordered with this number:"; box.appendChild(h);
+        var local = mineLocal();
+        list.forEach(function (o) {
+          var row = document.createElement("div"); row.className = "prev-row st-" + String(o.status).toLowerCase();
+          var full = ""; local.forEach(function (m) { if (!full && mask(m.ref) === o.ref) full = m.ref; });
+          var holder = row;
+          if (full) { holder = document.createElement("a"); holder.href = "track.html?ref=" + encodeURIComponent(full); row.appendChild(holder); }
+          [o.ref, when(o.t), STATUS[String(o.status).toLowerCase()] || "Received"].forEach(function (t, k) { var sp = document.createElement("span"); sp.className = ["r", "d", "s"][k]; sp.textContent = t; holder.appendChild(sp); });
+          box.appendChild(row);
+        });
+        var n = document.createElement("small"); n.textContent = "Open Track order and enter your full order number to see the details."; box.appendChild(n);
+        box.hidden = false;
+      }
+      function check() {
+        var ph = digits11(f.fp.value);
+        if (!ph) { box.hidden = true; shownFor = ""; return; }
+        if (ph === shownFor) return;
+        shownFor = ph;
+        if (seen[ph]) { draw(ph); return; }
+        if (!ORDER_ENDPOINT) return;
+        fetch(ORDER_ENDPOINT + "?mine=" + encodeURIComponent(ph)).then(function (x) { return x.json(); })
+          .then(function (j) { if (j && j.ok && j.orders) { seen[ph] = j.orders; if (digits11(f.fp.value) === ph) draw(ph); } })
+          .catch(function () {});
+      }
+      f.fp.addEventListener("input", check); f.fp.addEventListener("change", check);
+      window.addEventListener("vxlang", function () { var ph = digits11(f.fp.value); if (ph && seen[ph]) draw(ph); });
+    })();
+    function discOf(c, sub) { if (!c || sub < c.min) return 0; return c.type === "percent" ? Math.round(sub * c.value / 100) : Math.min(c.value, sub); }
+    function calc(clearErr) {
+      const off = discOf(CODE, total), after = total - off, base = SHIPPING_FEE[f.fg.value];
+      const free = FS > 0 && after >= FS, fee = base == null ? null : (free ? 0 : base);
+      const dr = document.getElementById("discRow"); dr.hidden = !off; document.getElementById("discAmt").textContent = off ? "-" + fmt(off) : "";
+      document.getElementById("shipAmt").textContent = fee == null ? "Choose your governorate" : (fee === 0 ? "Free" : fmt(fee));
+      document.getElementById("grandAmt").textContent = fmt(after + (fee || 0));
+      if (FS > 0) {
+        document.getElementById("fsText").textContent = free ? "You get free delivery" : "Add " + fmt(FS - after) + " more for free delivery";
+        document.getElementById("fsFill").style.width = Math.min(100, Math.round(after / FS * 100)) + "%";
+        document.getElementById("fsText").classList.toggle("ok", free);
+      }
+      if (clearErr) f.querySelector("#err").textContent = "";
+    }
+    f.fg.onchange = function () { calc(true); };
+    (function () {
+      const inp = document.getElementById("fcode"), btn = document.getElementById("fcodeBtn"), msg = document.getElementById("codeMsg");
+      function say(t, ok) { msg.textContent = t; msg.className = "cmsg " + (ok ? "ok" : "bad"); }
+      function apply() {
+        const v = inp.value.trim().toUpperCase();
+        if (CODE && !v) { CODE = null; say("", true); calc(); return; }
+        if (!/^[A-Z0-9_-]{2,20}$/.test(v)) { say("That code does not work.", false); return; }
+        if (!ORDER_ENDPOINT) { say("That code does not work.", false); return; }
+        btn.disabled = true;
+        fetch(ORDER_ENDPOINT + "?code=" + encodeURIComponent(v)).then(function (r) { return r.json(); }).then(function (j) {
+          btn.disabled = false;
+          if (!j || !j.ok || !j.valid) { CODE = null; say("That code does not work.", false); calc(); return; }
+          if (total < j.min) { CODE = null; say("This code needs an order of at least " + fmt(j.min) + ".", false); calc(); return; }
+          CODE = { code: j.code, type: j.type, value: j.value, min: j.min };
+          say("Code applied", true); calc();
+        }).catch(function () { btn.disabled = false; say("We could not check the code. Try again.", false); });
+      }
+      btn.onclick = apply;
+      inp.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); apply(); } });
+    })();
+    calc();
+    f.onsubmit = function (e) {
+      e.preventDefault();
+      const n = f.fn.value.trim(), ph = f.fp.value.replace(/\s/g, ""), ad = f.fa.value.trim();
+      const err = f.querySelector("#err");
+      if (!n) { err.textContent = "Please enter your name."; return; }
+      if (!/^01[0125][0-9]{8}$/.test(ph)) { err.textContent = "Please enter a valid Egyptian phone number."; return; }
+      const em = f.fe.value.trim();
+      if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { err.textContent = "That email does not look right. Leave it empty if you prefer."; return; }
+      const gov = f.fg.value, base = SHIPPING_FEE[gov];
+      if (base == null) { err.textContent = "Please choose your governorate."; return; }
+      if (!ad) { err.textContent = "Please enter your delivery address."; return; }
+      if (cart.some(function (it) { const pp = products.find(function (x) { return x.id === it.id; }); if (!pp) return false; const cc = pp.colors[colorIndex(pp, it.color)]; return isOut(cc, it.size) || allOut(pp, cc); })) { err.textContent = "Some pieces in your cart are sold out. Remove them to continue."; return; }
+      err.textContent = "";
+      const ref = "VX-" + Date.now().toString(36).slice(-5).toUpperCase() + Math.random().toString(36).slice(2, 4).toUpperCase();
+      let m = "*New order - VAERIX*\nOrder: " + ref + "\n\n";
+      const lines = [];
+      cart.forEach(function (it) {
+        const p = products.find(function (x) { return x.id === it.id; });
+        m += "- " + p.name + "\n  Color: " + (it.color || p.colors[0].name) + "\n  Size: " + it.size + "\n  Qty: " + it.qty + "\n  Price: EGP " + (p.price * it.qty) + "\n\n";
+        lines.push({ id: p.id, name: p.name, color: it.color || p.colors[0].name, size: it.size, qty: it.qty, price: p.price * it.qty });
+      });
+      const off = discOf(CODE, total), after = total - off, fee = (FS > 0 && after >= FS) ? 0 : base, grand = after + fee;
+      if (off > 0) { lines.push({ id: "discount", name: "Discount", color: CODE.code, size: "n/a", qty: 1, price: -off }); m += "Discount (" + CODE.code + "): -EGP " + off + "\n"; }
+      lines.push({ id: "delivery", name: "Delivery", color: gov, size: "n/a", qty: 1, price: fee });
+      m += "Delivery (" + gov + "): EGP " + fee + "\n*Total: EGP " + grand + "*\n\nName: " + n + "\nPhone: " + ph + "\nGovernorate: " + gov + "\nAddress: " + ad;
+      const waUrl = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(m);
+      function note(html) {
+        let ok = f.querySelector(".sent");
+        if (!ok) { ok = document.createElement("div"); ok.className = "sent"; f.appendChild(ok); }
+        ok.innerHTML = html;
+        try { ok.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e2) {}
+      }
+      if (!ORDER_ENDPOINT) {
+        window.open(waUrl, "_blank");
+        note('<b>Your order is ready in WhatsApp.</b><span>Press send there and we will confirm it with you. Nothing is ordered until you send the message.</span>');
+        return;
+      }
+      if (f.fw.value) return;
+      let last = 0; try { last = +localStorage.getItem("vx_last_order") || 0; } catch (e3) {}
+      if (Date.now() - last < 60000) { err.textContent = "Your order was just sent. Please wait a minute before sending another."; return; }
+      const btn = f.querySelector("button[type=submit]");
+      btn.disabled = true; btn.textContent = "Sending...";
+      fetch(ORDER_ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ ref: ref, name: n, phone: ph, email: em, address: gov + " - " + ad, total: grand, items: lines }) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (!j || !j.ok) throw new Error("rejected");
+          try { localStorage.setItem("vx_last_order", String(Date.now())); } catch (e4) {}
+          saveCart([]);
+          try { const mine = JSON.parse(localStorage.getItem("vx_orders") || "[]"); mine.unshift({ ref: ref, ph: ph, t: Date.now() }); localStorage.setItem("vx_orders", JSON.stringify(mine.slice(0, 5))); } catch (e6) {}
+          content.innerHTML = '<div class="empty done"><h2>Thank you, your order is in.</h2><p>Order number <b>' + ref + '</b></p><div class="recap"></div><p>We will contact you on ' + ph + ' to confirm the delivery. You pay when it arrives.' + (em ? ' A copy is on its way to your email.' : '') + '</p><a class="btn" href="track.html?ref=' + ref + '">Track my order</a><a class="btn alt" href="shop.html">Back to the shop</a></div>';
+          const rc = content.querySelector(".recap");
+          lines.forEach(function (l) {
+            const d = document.createElement("div");
+            d.textContent = l.id === "delivery" ? "Delivery (" + l.color + ")  " + (l.price ? fmt(l.price) : "Free") : l.id === "discount" ? "Discount (" + l.color + ")  -" + fmt(-l.price) : l.name + " · " + l.color + " · " + l.size + " · x" + l.qty + "  " + fmt(l.price);
+            rc.appendChild(d);
+          });
+          const tt = document.createElement("div"); tt.className = "tot"; tt.textContent = "Total  " + fmt(grand); rc.appendChild(tt);
+          dressCart([]);
+          try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e5) {}
+          celebrate();
+        })
+        .catch(function () {
+          btn.disabled = false; btn.textContent = "Place order";
+          err.textContent = "We could not send your order. Please try again, or send it on WhatsApp.";
+          note('<b>Send it on WhatsApp instead</b><span>Your order number is ' + ref + '.</span><a class="btn" href="' + waUrl + '" target="_blank" rel="noopener">Order via WhatsApp</a>');
+        });
+    };
+    content.appendChild(f);
+  }
+  render();
+</script>
+</body>
+</html>

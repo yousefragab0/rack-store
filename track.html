@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Track your order | VÆRIX</title>
+<meta name="theme-color" content="#050505">
+<meta name="description" content="Follow your VÆRIX order: what you ordered and where it is now.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="VÆRIX">
+<meta property="og:title" content="Track your order | VÆRIX">
+<meta property="og:description" content="Follow your VÆRIX order: what you ordered and where it is now.">
+<meta property="og:image" content="https://yousefragab0.github.io/rack-store/og.jpg">
+<meta property="og:url" content="https://yousefragab0.github.io/rack-store/track.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Track your order | VÆRIX">
+<meta name="twitter:description" content="Follow your VÆRIX order: what you ordered and where it is now.">
+<meta name="twitter:image" content="https://yousefragab0.github.io/rack-store/og.jpg">
+<script>try{if(localStorage.getItem("vx_lang")==="ar"){document.documentElement.lang="ar";document.documentElement.className+=" ar"}}catch(e){}</script>
+<link rel="stylesheet" href="style.css?v=150">
+<style>
+.info { max-width: 860px; }
+.info h1 { color: var(--gold2); margin-bottom: 6px; }
+.info .lead { color: var(--mut); margin-bottom: 22px; }
+.info .jump { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 26px; }
+.info .jump a { padding: 9px 16px; border: 1px solid #3a3015; border-radius: 999px; color: var(--gold2); font-size: 13px; letter-spacing: .06em; text-decoration: none; background: #0f0e0a; }
+.info .jump a:hover { background: var(--gold); color: #0a0906; }
+.info section { background: #0f0e0a; border: 1px solid #3a3015; border-radius: 16px; padding: 22px 22px 20px; margin-bottom: 18px; scroll-margin-top: 90px; }
+.info h2 { font-size: 20px; margin: 0 0 12px; color: var(--gold2); letter-spacing: .04em; }
+.info h3 { font-size: 13px; margin: 18px 0 8px; color: var(--gold); letter-spacing: .14em; text-transform: uppercase; }
+.info p, .info li { color: var(--tx); line-height: 1.65; font-size: 15px; }
+.info ul { margin: 8px 0 0; padding-left: 20px; }
+.info .note { color: var(--mut); font-size: 13px; margin-top: 10px; }
+.info table { border-collapse: collapse; width: 100%; font-size: 14px; text-align: center; }
+.info th, .info td { border: 1px solid #2b2412; padding: 8px 6px; }
+.info th { background: #17140b; color: var(--gold2); font-weight: 700; }
+.info td.s { color: #f2ead6; font-weight: 700; }
+.info .tw { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.info .row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+.info .cta { display: inline-flex; align-items: center; gap: 10px; padding: 13px 20px; border-radius: 12px; font-weight: 700; text-decoration: none; letter-spacing: .06em; }
+.info .cta.wa { background: linear-gradient(180deg, var(--g1), var(--gold)); color: #0a0906; }
+.info .cta.ig { border: 1px solid var(--gold); color: var(--gold2); }
+.info .cta svg { width: 20px; height: 20px; }
+#footer .links2 { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin-top: 14px; }
+</style>
+</head>
+<body class="cartpg">
+<div id="announce"></div>
+<div id="nav"></div>
+<div class="wrap info">
+  <h1>Track your order</h1>
+  <p class="lead">Enter your order number and the phone number you ordered with.</p>
+  <form class="form trackform" id="tf" novalidate>
+    <input id="tr" placeholder="Order number (VX-XXXXXXX)" autocomplete="off" autocapitalize="characters">
+    <input id="tp" placeholder="Phone (e.g. 01012345678)" inputmode="tel" autocomplete="tel">
+    <div class="err" id="terr"></div>
+    <button class="btn" type="submit" id="tgo">Track</button>
+  </form>
+  <div id="tres"></div>
+</div>
+<div id="footer"></div>
+<script src="products.js?v=150"></script>
+<script src="garments.js?v=150"></script>
+<script src="cart.js?v=150"></script>
+<script src="i18n.js?v=150"></script>
+<script>
+  buildChrome("");
+  (function () {
+    var STEPS = [["New", "Received"], ["Confirmed", "Confirmed"], ["Shipped", "On its way"], ["Delivered", "Delivered"]];
+    var f = document.getElementById("tf"), res = document.getElementById("tres"), err = document.getElementById("terr"), go = document.getElementById("tgo");
+    var q = new URLSearchParams(location.search), mine = [];
+    try { mine = JSON.parse(localStorage.getItem("vx_orders") || "[]"); } catch (e) {}
+    var ref = (q.get("ref") || (mine[0] && mine[0].ref) || "").toUpperCase();
+    f.tr.value = ref;
+    for (var i = 0; i < mine.length; i++) if (mine[i].ref === ref) { f.tp.value = mine[i].ph; break; }
+    function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+    function show(node) { res.innerHTML = ""; res.appendChild(node); try { node.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {} }
+    function message(text) { show(el("div", "trk-msg", text)); }
+    function render(j) {
+      var box = el("div", "trk");
+      box.appendChild(el("h2", "", "Order " + j.ref));
+      var st = String(j.status || "New"), idx = -1;
+      STEPS.forEach(function (s, n) { if (s[0].toLowerCase() === st.toLowerCase()) idx = n; });
+      if (st.toLowerCase() === "cancelled") box.appendChild(el("div", "trk-msg", "This order was cancelled. Message us if you have a question."));
+      else {
+        if (idx < 0) idx = 0;
+        var row = el("div", "steps");
+        STEPS.forEach(function (s, n) {
+          var d = el("div", "step" + (n < idx ? " done" : "") + (n === idx ? " now" : ""));
+          d.appendChild(el("i", "")); d.appendChild(el("span", "", s[1])); row.appendChild(d);
+        });
+        box.appendChild(row);
+      }
+      if (j.note) box.appendChild(el("div", "trk-note", j.note));
+      box.appendChild(el("h3", "", "What you ordered"));
+      var ul = el("ul", "trk-items");
+      (j.items || []).forEach(function (l) { if (String(l).trim()) { var t = String(l).split(" | "); ul.appendChild(el("li", "", t[0] === "Delivery" ? "Delivery (" + t[1] + ") · " + t[t.length - 1] : t.join(" · "))); } });
+      box.appendChild(ul);
+      box.appendChild(el("div", "trk-total", "Total  " + fmt(Number(j.total) || 0)));
+      show(box);
+    }
+    f.onsubmit = function (e) {
+      e.preventDefault(); err.textContent = "";
+      var r = f.tr.value.trim().toUpperCase(), ph = f.tp.value.replace(/\s/g, "");
+      if (!/^VX-[A-Z0-9]{4,10}$/.test(r)) { err.textContent = "Please enter the order number exactly as in your confirmation."; return; }
+      if (!/^(\+?20|0)?1[0125][0-9]{8}$/.test(ph)) { err.textContent = "Please enter the phone number you ordered with."; return; }
+      ph = ph.replace(/\D/g, ""); if (ph.length === 12 && ph.indexOf("20") === 0) ph = "0" + ph.slice(2); if (ph.length === 10) ph = "0" + ph;
+      if (!ORDER_ENDPOINT) { message("Tracking is not available right now. Message us on WhatsApp with your order number " + r + "."); return; }
+      go.disabled = true; go.textContent = "Checking...";
+      fetch(ORDER_ENDPOINT + "?track=" + encodeURIComponent(r) + "&phone=" + encodeURIComponent(ph))
+        .then(function (x) { return x.json(); })
+        .then(function (j) {
+          if (!j || !j.ok) throw new Error("bad");
+          if (!j.found) message("We could not find this order. Check the order number and the phone number you ordered with.");
+          else render(j);
+        })
+        .catch(function () { message("We could not check your order right now. Please try again in a minute, or message us on WhatsApp with your order number."); })
+        .then(function () { go.disabled = false; go.textContent = "Track"; });
+    };
+    if (ref && f.tp.value) f.onsubmit({ preventDefault: function () {} });
+  })();
+</script>
+</body>
+</html>

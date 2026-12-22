@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About, sizes, shipping & contact | VÆRIX</title>
+<meta name="theme-color" content="#050505">
+<meta name="description" content="About VÆRIX, the size guide, shipping and returns, and how to contact us.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="VÆRIX">
+<meta property="og:title" content="About, sizes, shipping & contact | VÆRIX">
+<meta property="og:description" content="About VÆRIX, the size guide, shipping and returns, and how to contact us.">
+<meta property="og:image" content="https://yousefragab0.github.io/rack-store/og.jpg">
+<meta property="og:url" content="https://yousefragab0.github.io/rack-store/info.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="About, sizes, shipping & contact | VÆRIX">
+<meta name="twitter:description" content="About VÆRIX, the size guide, shipping and returns, and how to contact us.">
+<meta name="twitter:image" content="https://yousefragab0.github.io/rack-store/og.jpg">
+<script>try{if(localStorage.getItem("vx_lang")==="ar"){document.documentElement.lang="ar";document.documentElement.className+=" ar"}}catch(e){}</script>
+<link rel="stylesheet" href="style.css?v=150">
+<style>
+.info { max-width: 860px; }
+.info h1 { color: var(--gold2); margin-bottom: 6px; }
+.info .lead { color: var(--mut); margin-bottom: 22px; }
+.info .jump { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 26px; }
+.info .jump a { padding: 9px 16px; border: 1px solid #3a3015; border-radius: 999px; color: var(--gold2); font-size: 13px; letter-spacing: .06em; text-decoration: none; background: #0f0e0a; }
+.info .jump a:hover { background: var(--gold); color: #0a0906; }
+.info section { background: #0f0e0a; border: 1px solid #3a3015; border-radius: 16px; padding: 22px 22px 20px; margin-bottom: 18px; scroll-margin-top: 90px; }
+.info h2 { font-size: 20px; margin: 0 0 12px; color: var(--gold2); letter-spacing: .04em; }
+.info h3 { font-size: 13px; margin: 18px 0 8px; color: var(--gold); letter-spacing: .14em; text-transform: uppercase; }
+.info p, .info li { color: var(--tx); line-height: 1.65; font-size: 15px; }
+.info ul { margin: 8px 0 0; padding-left: 20px; }
+.info .note { color: var(--mut); font-size: 13px; margin-top: 10px; }
+.info table { border-collapse: collapse; width: 100%; font-size: 14px; text-align: center; }
+.info th, .info td { border: 1px solid #2b2412; padding: 8px 6px; }
+.info th { background: #17140b; color: var(--gold2); font-weight: 700; }
+.info td.s { color: #f2ead6; font-weight: 700; }
+.info .tw { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.info .row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+.info .cta { display: inline-flex; align-items: center; gap: 10px; padding: 13px 20px; border-radius: 12px; font-weight: 700; text-decoration: none; letter-spacing: .06em; }
+.info .cta.wa { background: linear-gradient(180deg, var(--g1), var(--gold)); color: #0a0906; }
+.info .cta.ig { border: 1px solid var(--gold); color: var(--gold2); }
+.info .cta svg { width: 20px; height: 20px; }
+#footer .links2 { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin-top: 14px; }
+</style>
+</head>
+<body class="cartpg">
+<div id="announce"></div>
+<div id="nav"></div>
+<div class="wrap info">
+  <h1>VÆRIX</h1>
+  <p class="lead">Everything you need to know before you order.</p>
+  <div class="jump">
+    <a href="#about">About</a><a href="#sizes">Size guide</a><a href="#shipping">Shipping &amp; returns</a><a href="#contact">Contact</a>
+  </div>
+
+  <section id="about">
+    <h2>About</h2>
+    <p id="aboutText"></p>
+  </section>
+
+  <section id="sizes">
+    <h2>Size guide</h2>
+    <p>Tell us your height and weight and we suggest a size. It is the same suggestion you see on every product page.</p>
+    <div id="sizeTables"></div>
+    <p class="note">Between two sizes, or unsure? Send us a message on WhatsApp and we will help you choose.</p>
+  </section>
+
+  <section id="shipping">
+    <h2>Shipping &amp; returns</h2>
+    <h3>Delivery</h3>
+    <ul id="shipList"></ul>
+    <h3>Delivery fees</h3>
+    <ul id="feeList"></ul>
+    <h3>Exchanges &amp; returns</h3>
+    <ul id="retList"></ul>
+    <h3>How to order</h3>
+    <ul>
+      <li>Pick your pieces and add them to the cart.</li>
+      <li>Fill in your name, phone and address and place your order.</li>
+      <li>We contact you to confirm it, then ship it. You pay on delivery.</li>
+      <li>Follow it any time on the <a href="track.html" style="color:var(--gold2)">Track order</a> page with your order number and phone.</li>
+    </ul>
+  </section>
+
+  <section id="contact">
+    <h2>Contact</h2>
+    <p>The fastest way to reach us is WhatsApp. We also reply on Instagram.</p>
+    <div class="row" id="contactRow"></div>
+  </section>
+</div>
+<div id="footer"></div>
+<script src="products.js?v=150"></script>
+<script src="garments.js?v=150"></script>
+<script src="cart.js?v=150"></script>
+<script src="i18n.js?v=150"></script>
+<script>
+  buildChrome("");
+
+  const ABOUT = "VÆRIX is a streetwear brand from Egypt. Hoodies, jackets, tees and pants, made in small drops and sold straight to you. You see every piece on a hanger and on a mannequin before you order.";
+  const SHIPPING = [
+    "We ship across Egypt.",
+    "Pay in cash when your order arrives.",
+    "Delivery takes 3 to 5 working days after we confirm your order.",
+    "The delivery fee depends on your governorate. You see it in your cart before you order."
+  ];
+  const RETURNS = [
+    "You can exchange a piece within 7 days of receiving it.",
+    "It must be unworn, unwashed and with its tags.",
+    "Message us on WhatsApp with your order details and we arrange the exchange."
+  ];
+
+  document.getElementById("aboutText").textContent = ABOUT;
+  const fill = function (id, arr) { const ul = document.getElementById(id); arr.forEach(function (t) { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); }); };
+  fill("shipList", SHIPPING); fill("feeList", SHIPPING_ZONES.map(function (z) { return z.names.join(", ") + ": " + fmt(z.fee); })); fill("retList", RETURNS);
+
+  const HS = [160, 165, 170, 175, 180, 185, 190, 195], WS = [55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105];
+  function pick(list, H, W) {
+    const n = list.length, score = (W - 70) / 12 + (H - 175) / 15 * 0.5;
+    return list[Math.max(0, Math.min(n - 1, Math.round((n - 1) / 3 * (1 + score))))];
+  }
+  function table(title, list) {
+    let h = '<h3>' + title + '</h3><div class="tw"><table><tr><th>Height / Weight</th>' + WS.map(function (w) { return '<th>' + w + ' kg</th>'; }).join("") + '</tr>';
+    HS.forEach(function (H) { h += '<tr><td class="s">' + H + ' cm</td>' + WS.map(function (W) { return '<td>' + pick(list, H, W) + '</td>'; }).join("") + '</tr>'; });
+    return h + '</table></div>';
+  }
+  document.getElementById("sizeTables").innerHTML =
+    table("Hoodies, jackets & T-shirts", CATEGORIES.hoodies.sizes) + table("Pants", CATEGORIES.pants.sizes);
+
+  let c = "";
+  if (WHATSAPP_NUMBER) c += '<a class="cta wa" href="https://wa.me/' + WHATSAPP_NUMBER + '" target="_blank" rel="noopener">' + ICON.wa + 'WhatsApp</a>';
+  if (INSTAGRAM) c += '<a class="cta ig" href="' + INSTAGRAM + '" target="_blank" rel="noopener">' + ICON.ig + 'Instagram</a>';
+  document.getElementById("contactRow").innerHTML = c;
+</script>
+</body>
+</html>
