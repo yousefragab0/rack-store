@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy | VÆRIX</title>
+<meta name="theme-color" content="#050505">
+<meta name="description" content="What information VÆRIX collects when you order, and what happens to it.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="VÆRIX">
+<meta property="og:title" content="Privacy policy | VÆRIX">
+<meta property="og:description" content="What information VÆRIX collects when you order, and what happens to it.">
+<meta property="og:image" content="https://yousefragab0.github.io/rack-store/og.jpg">
+<meta property="og:url" content="https://yousefragab0.github.io/rack-store/privacy.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Privacy policy | VÆRIX">
+<meta name="twitter:description" content="What information VÆRIX collects when you order, and what happens to it.">
+<meta name="twitter:image" content="https://yousefragab0.github.io/rack-store/og.jpg">
+<script>try{if(localStorage.getItem("vx_lang")==="ar"){document.documentElement.lang="ar";document.documentElement.className+=" ar"}}catch(e){}</script>
+<link rel="stylesheet" href="style.css?v=150">
+<style>
+.info { max-width: 860px; }
+.info h1 { color: var(--gold2); margin-bottom: 6px; }
+.info .lead { color: var(--mut); margin-bottom: 22px; }
+.info .jump { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 26px; }
+.info .jump a { padding: 9px 16px; border: 1px solid #3a3015; border-radius: 999px; color: var(--gold2); font-size: 13px; letter-spacing: .06em; text-decoration: none; background: #0f0e0a; }
+.info .jump a:hover { background: var(--gold); color: #0a0906; }
+.info section { background: #0f0e0a; border: 1px solid #3a3015; border-radius: 16px; padding: 22px 22px 20px; margin-bottom: 18px; scroll-margin-top: 90px; }
+.info h2 { font-size: 20px; margin: 0 0 12px; color: var(--gold2); letter-spacing: .04em; }
+.info h3 { font-size: 13px; margin: 18px 0 8px; color: var(--gold); letter-spacing: .14em; text-transform: uppercase; }
+.info p, .info li { color: var(--tx); line-height: 1.65; font-size: 15px; }
+.info ul { margin: 8px 0 0; padding-left: 20px; }
+.info .note { color: var(--mut); font-size: 13px; margin-top: 10px; }
+.info table { border-collapse: collapse; width: 100%; font-size: 14px; text-align: center; }
+.info th, .info td { border: 1px solid #2b2412; padding: 8px 6px; }
+.info th { background: #17140b; color: var(--gold2); font-weight: 700; }
+.info td.s { color: #f2ead6; font-weight: 700; }
+.info .tw { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.info .row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+.info .cta { display: inline-flex; align-items: center; gap: 10px; padding: 13px 20px; border-radius: 12px; font-weight: 700; text-decoration: none; letter-spacing: .06em; }
+.info .cta.wa { background: linear-gradient(180deg, var(--g1), var(--gold)); color: #0a0906; }
+.info .cta.ig { border: 1px solid var(--gold); color: var(--gold2); }
+.info .cta svg { width: 20px; height: 20px; }
+#footer .links2 { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin-top: 14px; }
+</style>
+</head>
+<body class="cartpg">
+<div id="announce"></div>
+<div id="nav"></div>
+<div class="wrap info">
+  <h1>Privacy policy</h1>
+  <p class="lead" id="pLead"></p>
+
+  <section>
+    <h2>What we collect</h2>
+    <p>Only what you type into the order form: your name, phone number, governorate and address, your email if you choose to give it, plus the pieces and sizes in your cart. We use it to confirm and deliver your order.</p>
+    <p>This website has no accounts, no payment forms and no tracking or advertising tools. We do not collect your data in the background.</p>
+  </section>
+
+  <section>
+    <h2>Where it goes</h2>
+    <ul id="pGoes"></ul>
+  </section>
+
+  <section>
+    <h2>What stays on your device</h2>
+    <p>To work, the site saves a few small things in your own browser: the pieces in your cart, the height and weight you entered for size suggestions, and what the mannequin is wearing. They stay on your device and are never sent to us. Clear your browser data and they are gone.</p>
+  </section>
+
+  <section>
+    <h2>Fonts</h2>
+    <p>The opening animation loads a font from Google Fonts, so Google may see your IP address when it loads. Nothing else on the site loads from another company.</p>
+  </section>
+
+  <section>
+    <h2>How long we keep your details</h2>
+    <p>We keep your order only as long as we need it to deliver it, handle an exchange, or keep our sales records. Ask us to delete it and we will, unless the law makes us keep it.</p>
+  </section>
+
+  <section>
+    <h2>Your choices</h2>
+    <p>You can ask what we hold about you, ask us to correct it, or ask us to delete it. Message us on WhatsApp or Instagram.</p>
+    <div class="row" id="contactRow"></div>
+    <p class="note">Last updated: December 2026.</p>
+  </section>
+</div>
+<div id="footer"></div>
+<script src="products.js?v=150"></script>
+<script src="garments.js?v=150"></script>
+<script src="cart.js?v=150"></script>
+<script src="i18n.js?v=150"></script>
+<script>
+  buildChrome("");
+  (function () {
+    var lead = document.getElementById("pLead"), ul = document.getElementById("pGoes"), li;
+    if (ORDER_ENDPOINT) {
+      lead.textContent = "Short version: what you type in the order form is sent to us and used only to deliver your order.";
+      li = [
+        "When you press the order button, your name, phone, address and cart are sent to our order sheet, which is kept in Google Sheets, and we get an email about it. Google hosts that sheet for us, and nobody else receives a copy.",
+        "We use your details only to confirm and deliver your order. We never sell them or share them with anyone else.",
+        "If you give your email, we use it only to send you a copy of your order.",
+        "You can follow your order on the Track order page. It needs both the order number and the phone number you ordered with, so nobody else can see it.",
+        "Instagram and WhatsApp are run by Meta and have their own privacy policies. Once you leave this site for them, those apply."
+      ];
+    } else {
+      lead.textContent = "Short version: what you type in the order form goes to us on WhatsApp, and nowhere else.";
+      li = [
+        "When you press the order button, your details are written into a WhatsApp message on your own phone. They only reach us when you press send in WhatsApp.",
+        "This website does not store your order or your details on a server.",
+        "WhatsApp and Instagram are run by Meta and have their own privacy policies. Once you leave this site for them, those apply."
+      ];
+    }
+    ul.innerHTML = li.map(function (x) { return "<li>" + x + "</li>"; }).join("");
+  })();
+  (function () {
+    var row = document.getElementById("contactRow");
+    var wa = '<a class="cta wa" href="https://wa.me/' + WHATSAPP_NUMBER + '" target="_blank" rel="noopener">WhatsApp</a>';
+    var ig = INSTAGRAM ? '<a class="cta ig" href="' + INSTAGRAM + '" target="_blank" rel="noopener">Instagram</a>' : "";
+    row.innerHTML = wa + ig;
+  })();
+</script>
+</body>
+</html>
