@@ -330,14 +330,9 @@
   const mqQuad = function () { const ts = MQ.top && MQ.top.p.colors[MQ.top.c].side, bs = MQ.bot && MQ.bot.p.colors[MQ.bot.c].side; return !!((MQ.top && !MQ.bot && ts) || (MQ.bot && !MQ.top && bs) || (MQ.top && MQ.bot && ts && bs)); };
   function mqSetAng(a) {
     mqAng = ((a % 360) + 360) % 360;
-    let view, rot, scx = 1;
-    if (mqQuad()) {
-      const q = Math.round(mqAng / 90), d = (mqAng - q * 90) * Math.PI / 180, ws = 0.55, c = Math.cos(d), s = Math.sin(d);
-      view = ["f", "l", "b", "r"][q % 4];
-      scx = q % 2 === 0 ? 1 + 0.5 * (Math.sqrt(c * c + ws * ws * s * s) - 1) : 1 + 0.2 * (Math.sqrt(ws * ws * c * c + s * s) / ws - 1);
-      rot = 0;
-    }
-    else { const back = mqAng > 90 && mqAng < 270; view = back ? "b" : "f"; rot = back ? mqAng - 180 : (mqAng > 270 ? mqAng - 360 : mqAng); }
+    let view;
+    if (mqQuad()) view = ["f", "l", "b", "r"][Math.round(mqAng / 90) % 4];
+    else view = (mqAng > 90 && mqAng < 270) ? "b" : "f";
     if (view !== mqView) {
       mqView = view; mqRender();
       if (mqDown && typeof pov !== "undefined" && !pov.hidden && (view === "f" || view === "b")) {
@@ -345,7 +340,7 @@
         if (pv !== pview && hasBack(entries[pi].p, entries[pi].c)) { pview = pv; povRender(); }
       }
     }
-    MQL.forEach(function (id) { g(id).style.transform = scx !== 1 ? "scaleX(" + scx.toFixed(3) + ")" : "perspective(900px) rotateY(" + rot.toFixed(1) + "deg)"; });
+    MQL.forEach(function (id) { g(id).style.transform = "none"; });
   }
   function mqFollow() {
     if (!mqHas || pview === mqLastPv) return; mqLastPv = pview;
@@ -367,9 +362,9 @@
     const box = g("mq"); let down = false, x0 = 0, a0 = 0;
     box.addEventListener("pointerdown", function (ev) {
       if (!mqHas || ev.target.closest("button")) return;
-      cancelAnimationFrame(mqAnim); mqBusy = false; mqDown = true; down = true; x0 = ev.clientX; a0 = mqAng; try { box.setPointerCapture(ev.pointerId); } catch (e) {}
+      cancelAnimationFrame(mqAnim); mqBusy = false; mqDown = true; down = true; x0 = ev.clientX; a0 = Math.round(mqAng / 90) * 90; try { box.setPointerCapture(ev.pointerId); } catch (e) {}
     });
-    box.addEventListener("pointermove", function (ev) { if (down) mqSetAng(a0 - (ev.clientX - x0) * 0.9); });
+    box.addEventListener("pointermove", function (ev) { if (down) mqSetAng(a0 - Math.round((ev.clientX - x0) / 56) * (mqQuad() ? 90 : 180)); });
     const up = function () {
       if (!down) return; down = false; mqDown = false; window.mqAfterDrag && window.mqAfterDrag();
     };
