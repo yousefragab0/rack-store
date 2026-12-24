@@ -199,7 +199,7 @@ function garmentNode(p, opts) {
     wrap.classList.add("photo");
     if (opts.rack) wrap.classList.add("rk");
     if (p.type === "hoodie") wrap.classList.add("hk");
-    const hung = /^h-/.test(p.img);
+    const hung = /^[hn]-/.test(p.img);
     if (hung) wrap.classList.add("hz");
     const rh = !hung && opts.hanger !== false && opts.rack ? rackHanger(p) : null;
     wrap.innerHTML = (opts.hanger === false || hung) ? "" : (rh ? rh.back : hangerSVG(p));
