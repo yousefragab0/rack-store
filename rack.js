@@ -34,6 +34,14 @@
     const y = id === "fitside" ? r.top + scrollY - Math.max(nh + 8, (vh - r.height) / 2) : r.top + scrollY - nh - 12;
     try { window.scrollTo({ top: Math.max(0, y), behavior: "smooth" }); } catch (e) { window.scrollTo(0, Math.max(0, y)); }
   }
+  const firstTwo = [], later = [];
+  let released = false;
+  function releaseRest() {
+    if (released) return; released = true;
+    try { if (window.parent !== window) window.parent.postMessage("vx-rack", "*"); } catch (e) {}   // tells the intro page (index.html) that the shop behind its curtain is ready
+    later.forEach(function (im) { if (im.dataset.src) im.src = im.dataset.src; });
+    const mb = document.getElementById("mqBase"); if (mb && mb.dataset.src) mb.src = mb.dataset.src;
+  }
   entries.forEach(function (e, i) {
     const p = e.p, c0 = e.c;
     const it = document.createElement("div");
@@ -48,7 +56,17 @@
     sw.appendChild(garmentNode(variant(p, c0, "front"), { rack: true }));
     const rt = document.createElement("div"); rt.className = "rtag"; rt.innerHTML = "<small>EGP</small>" + p.price.toLocaleString("en-US");
     sw.querySelector(".art").appendChild(rt);
-    if (i >= 4) Array.prototype.forEach.call(sw.querySelectorAll("img"), function (im) { im.loading = "lazy"; im.decoding = "async"; });
+    // The first two pieces are what a phone shows first, so their photos get the whole connection first.
+    // The photos of the other pieces start right after those two have arrived (see releaseRest below).
+    Array.prototype.forEach.call(sw.querySelectorAll("img"), function (im) {
+      im.decoding = "async";
+      if (i < 2) { im.setAttribute("fetchpriority", "high"); firstTwo.push(im); }
+      else {
+        if (i >= 4) im.loading = "lazy";
+        const real = im.getAttribute("src");
+        if (real) { im.removeAttribute("src"); im.dataset.src = real; later.push(im); }
+      }
+    });
     it.appendChild(sw);
     const acts = document.createElement("div"); acts.className = "acts";
     const mk = function (cls, label, svg, fn) {
@@ -71,6 +89,14 @@
     it.addEventListener("click", activate);
     it.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); openPov(i); } });
   });
+  // start the other photos once the first two have arrived (or after 4 seconds, whichever comes first)
+  (function () {
+    let n = firstTwo.filter(function (im) { return !im.complete; }).length;
+    if (!n) return releaseRest();
+    const one = function () { if (--n <= 0) releaseRest(); };
+    firstTwo.forEach(function (im) { if (!im.complete) { im.addEventListener("load", one); im.addEventListener("error", one); } });
+    setTimeout(releaseRest, 4000);
+  })();
 
   let x = 0, vx = 0, down = false, startX = 0, startPX = 0, moved = 0, lastX = 0, lastT = 0, lean = 0;
   function bounds() {
@@ -192,17 +218,18 @@
     if (FADE[id]) return fadeLay(id, src);
     const im = g(id);
     if (!src) { im.removeAttribute("src"); im.style.display = "none"; return; }
-    if (im.getAttribute("src") !== src) im.src = src;
+    if (im.getAttribute("src") !== src) { im.src = src; mqWait(im); }
     im.style.display = "block";
   }
+  function mqWait(im) { if (window.VXLoad) VXLoad.watch(im, g("mq")); }
   function fadeLay(id, src) {
     const a = g(id), b = g(id + "2"), front = a.dataset.f === "2" ? b : a, back = front === a ? b : a;
     if (!src) { [a, b].forEach(function (e) { e.removeAttribute("src"); e.style.display = "none"; e.style.opacity = ""; }); return; }
     if (front.getAttribute("src") === src && front.style.display === "block") return;
     if (front.style.display !== "block") {
-      front.src = src; front.style.display = "block"; front.style.transition = "none"; front.style.opacity = "1"; back.style.display = "none"; return;
+      front.src = src; mqWait(front); front.style.display = "block"; front.style.transition = "none"; front.style.opacity = "1"; back.style.display = "none"; return;
     }
-    back.style.transition = "none"; back.style.opacity = "0"; back.style.display = "block"; back.src = src;
+    back.style.transition = "none"; back.style.opacity = "0"; back.style.display = "block"; back.src = src; mqWait(back);
     a.dataset.f = back === b ? "2" : "1";
     const go = function () {
       if ((a.dataset.f === "2" ? b : a) !== back) return;
@@ -233,6 +260,7 @@
     b.classList.toggle("show", !!on && !ringGone);
   }
   const mqPre = {};
+  function lowData() { const cn = navigator.connection; return !!(cn && (cn.saveData || /(^|-)2g$/.test(cn.effectiveType || ""))); }
   function mqRender() {
     const tc = MQ.top ? MQ.top.p.colors[MQ.top.c] : null, bc = MQ.bot ? MQ.bot.p.colors[MQ.bot.c] : null;
     const sc = mqScene(tc, bc, mqView);
@@ -246,7 +274,13 @@
     mqBadge(mqHas);
     if (sc) {
       const key = (tc ? tc.name + (tc.mq || "") : "") + "|" + (bc ? bc.name + (bc.mq || "") : "");
-      if (!mqPre[key]) { mqPre[key] = 1; setTimeout(function () { ["f", "b", "l", "r"].forEach(function (v) { const o = mqScene(tc, bc, v); if (!o) return; new Image().src = o.base; if (o.over) new Image().src = o.over; }); }, 700); }
+      if (!mqPre[key] && !lowData()) {
+        mqPre[key] = 1;
+        const warm = function () { ["f", "b", "l", "r"].forEach(function (v) { const o = mqScene(tc, bc, v); if (!o) return; new Image().src = o.base; if (o.over) new Image().src = o.over; }); };
+        const t0 = Date.now();
+        // load the other three turning views only after the one on screen has arrived (so they never slow it down)
+        (function later() { if (g("mq").classList.contains("vx-ld") && Date.now() - t0 < 15000) return setTimeout(later, 300); setTimeout(warm, 500); })();
+      }
     }
     const w = g("mqWear"); w.innerHTML = "";
     [["Top", "top"], ["Bottom", "bot"]].forEach(function (s) {

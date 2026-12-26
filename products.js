@@ -139,6 +139,8 @@ products.forEach(function (p) { p.color = p.colors[0].hex; });
     if (typeof ORDER_ENDPOINT === "undefined" || !ORDER_ENDPOINT || !window.fetch) return;
     var ctl = window.AbortController ? new AbortController() : null;
     var tm = setTimeout(function () { if (ctl) ctl.abort(); }, 8000);
+    var endCheck = function () { if (window.VXLoad) VXLoad.done("sheet"); };
+    if (window.VXLoad) VXLoad.start("sheet", { delay: 3000, max: 9000, en: "Checking for new prices…", ar: "بنشوف الأسعار الجديدة…" });
     fetch(ORDER_ENDPOINT + "?products=1", ctl ? { signal: ctl.signal } : {})
       .then(function (r) { return r.json(); })
       .then(function (j) {
@@ -155,6 +157,7 @@ products.forEach(function (p) { p.color = p.colors[0].hex; });
           }
         } catch (e) {}
       })
-      .catch(function () {});
+      .catch(function () {})
+      .then(endCheck);
   });
 })();

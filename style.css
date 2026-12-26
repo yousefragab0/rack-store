@@ -951,3 +951,25 @@ html.ar .mcats { direction: ltr; }
 .codebox button:disabled { opacity: .5; }
 .codebox .cmsg { flex-basis: 100%; font-size: 13px; min-height: 0; }
 .codebox .cmsg.ok { color: #6fcf8a; } .codebox .cmsg.bad { color: #ff8a80; }
+
+/* ---- loading indicator (loading.js) ---- */
+.vxl-bar { position: fixed; left: 0; right: 0; top: 0; height: 3px; z-index: 100000; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity .3s; }
+.vxl-bar.on { opacity: 1; }
+.vxl-bar i { position: absolute; top: 0; bottom: 0; left: 0; width: 35%; background: linear-gradient(90deg, transparent, var(--g1), var(--gold), transparent); animation: vxlslide 1.2s ease-in-out infinite; }
+@keyframes vxlslide { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+.vxl-pill { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 12px); z-index: 100000; display: flex; align-items: center; gap: 9px; max-width: calc(100vw - 32px); padding: 9px 16px; border-radius: 999px; background: rgba(8,8,6,.92); border: 1px solid rgba(var(--gr), .45); color: var(--g1); font: 600 12px/1.25 "Segoe UI", Tahoma, Helvetica, Arial, sans-serif; letter-spacing: .06em; box-shadow: 0 8px 24px rgba(0,0,0,.6); opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; }
+html.ar .vxl-pill { letter-spacing: 0; font-size: 13px; }
+.vxl-pill.on { opacity: 1; transform: translate(-50%, 0); }
+.vxl-pill b { width: 13px; height: 13px; flex: none; border-radius: 50%; border: 2px solid rgba(var(--gr), .35); border-top-color: var(--g1); animation: vxlspin .8s linear infinite; }
+@keyframes vxlspin { to { transform: rotate(360deg); } }
+@keyframes vxlfade { from { opacity: 0; } to { opacity: 1; } }
+/* a soft gold glow where a garment photo is still on its way (only after a short pause, so fast loads never flash it) */
+.garment-img.vx-ld { background: radial-gradient(ellipse 44% 50% at 50% 46%, rgba(var(--g1r), .17), rgba(var(--gr), .05) 60%, transparent 76%); animation: vxpulse 1.6s ease-in-out .4s infinite backwards; }
+@keyframes vxpulse { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+/* a small ring on the mannequin while its photo is still loading */
+.fq.vx-ld::after { content: ""; position: absolute; left: 50%; top: 40%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; border: 3px solid rgba(var(--gr), .25); border-top-color: var(--g1); pointer-events: none; z-index: 5; animation: vxlspin .8s linear infinite, vxlfade .3s .4s both; }
+@media (prefers-reduced-motion: reduce) {
+  .vxl-bar i { animation: none; width: 100%; opacity: .7; }
+  .vxl-pill b, .fq.vx-ld::after { animation-duration: 2.4s; }
+  .garment-img.vx-ld { animation: none; opacity: 1; }
+}
