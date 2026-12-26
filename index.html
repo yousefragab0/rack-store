@@ -18,9 +18,12 @@
 <meta name="twitter:title" content="VÆRIX | Streetwear">
 <meta name="twitter:description" content="VÆRIX streetwear: hoodies, jackets, t-shirts and pants. Try them on the mannequin. Shipping across Egypt, cash on delivery.">
 <meta name="twitter:image" content="https://yousefragab0.github.io/rack-store/og.jpg">
+<script>try{var cn=navigator.connection;if(cn&&(cn.saveData||/(^|-)2g$/.test(cn.effectiveType||"")))location.replace("shop.html?c=all")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=153">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="style.css?v=154">
 <style>
 body.uzhome { background: #050505; overflow: hidden; }
 .uz { position: relative; height: calc(100vh - var(--nh, 0px)); }
@@ -50,16 +53,17 @@ body.uzhome { background: #050505; overflow: hidden; }
 <section class="uz" id="uz">
   <div class="uz-st" id="st">
     <div class="uz-scene" id="scene">
-      <iframe id="uzShop" src="shop.html?c=all" title="" tabindex="-1" scrolling="no"></iframe>
+      <iframe id="uzShop" src="shop.html?c=all" title="" tabindex="-1" scrolling="no" onload="window.uzLoaded=1"></iframe>
     </div>
     <div class="uz-word" id="wL" aria-label="VÆRIX"><span>VÆRIX</span></div>
     <div class="uz-word" id="wR" aria-hidden="true"><span>VÆRIX</span></div>
     <a class="uz-skip" href="shop.html?c=all">Skip</a>
   </div>
 </section>
-<script src="products.js?v=153"></script>
-<script src="garments.js?v=153"></script>
-<script src="cart.js?v=153"></script>
+<script src="loading.js?v=154"></script>
+<script src="products.js?v=154"></script>
+<script src="garments.js?v=154"></script>
+<script src="cart.js?v=154"></script>
 <script>
   const uz = document.getElementById("uz"), st = document.getElementById("st");
   const wL = document.getElementById("wL"), wR = document.getElementById("wR");
@@ -69,6 +73,12 @@ body.uzhome { background: #050505; overflow: hidden; }
   function clamp(x) { return Math.max(0, Math.min(1, x)); }
   let going = false, W = 1, H = 1, T = 0, P = 0, Q = 0, tt = 0;
   const DUR = 4200, OPEN_END = .85;
+  // At the very end the curtain waits until the shop behind it has loaded (9 seconds at most) before the page switches to it.
+  // While it waits, the "Loading…" label from loading.js tells the visitor that something is still on its way.
+  const HOLD = DUR - 1;
+  let ready = !!window.uzLoaded;
+  function shopReady() { if (ready) return; ready = true; if (window.VXLoad) VXLoad.done("intro"); }
+  if (!ready) { if (window.VXLoad) VXLoad.start("intro", { delay: 900, max: 10000 }); document.getElementById("uzShop").addEventListener("load", shopReady); addEventListener("message", function (e) { if (e.data === "vx-rack") shopReady(); }); setTimeout(shopReady, 9000); }
   function fit() {
     const sp = wL.firstElementChild; sp.style.fontSize = "100px";
     const w = sp.getBoundingClientRect().width || 1;
@@ -78,7 +88,7 @@ body.uzhome { background: #050505; overflow: hidden; }
   let last = 0;
   function tick(now) {
     const dt = last ? Math.min(60, now - last) : 16; last = now;
-    tt = Math.min(DUR, tt + dt); update(tt / DUR);
+    tt = Math.min(ready ? DUR : HOLD, tt + dt); update(tt / DUR);
     requestAnimationFrame(tick);
   }
   function measure() {

@@ -215,6 +215,11 @@ function garmentNode(p, opts) {
       };
     }
     im.src = p.img;
+    if (!im.complete) {   // soft glow until the photo arrives (see .vx-ld in style.css)
+      im.classList.add("vx-ld");
+      const clr = function () { im.classList.remove("vx-ld"); };
+      im.addEventListener("load", clr); im.addEventListener("error", clr);
+    }
     wrap.appendChild(im);
     if (opts.rack && p.type === "pants" && !rh && !hung) {
       wrap.insertAdjacentHTML("beforeend", '<svg class="garment clip" viewBox="0 0 200 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g fill="#9a6a3a" stroke="#6b4522" stroke-width="1"><rect x="44" y="35" width="12" height="17" rx="3"/><rect x="144" y="35" width="12" height="17" rx="3"/></g></svg>');
