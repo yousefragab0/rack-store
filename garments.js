@@ -166,6 +166,38 @@ function rackHanger(p) {
     front: ""
   };
 }
+// The hanger hook on the rack. Each hung photo has a short chrome bar at its top (the studio rail). On the shop the real
+// rail is drawn by the page, so that bar is cut off and the hook wire is carried up behind the rail instead.
+// [row where the bar ends, x of the wire right under it], both in pixels of the photo.
+const HOOKX = {"h-acd.webp": [30, 306], "h-bhd.webp": [31, 310], "h-bhd2.webp": [30, 312], "h-brn.webp": [27, 300], "h-burg.webp": [27, 296], "h-camo.webp": [29, 327], "h-carp.webp": [26, 168], "h-den.webp": [30, 332], "h-det.webp": [29, 332], "h-duck.webp": [31, 294], "h-fleece.webp": [29, 320], "h-grn.webp": [34, 304], "h-heart.webp": [30, 276], "h-jns.webp": [26, 174], "h-sweat.webp": [29, 308], "h-t247.webp": [29, 277], "h-trk.webp": [26, 178], "h-trk2.webp": [31, 298], "h-trou.webp": [26, 178]};
+const HOOKFIT = [];
+// On the rack the trouser photos use a cleaned copy: the pale smudge that the old dark page hid around the hanger is removed. The originals (h-*.webp) are untouched and still used everywhere else.
+const RACKIMG = {"h-trou.webp": "r-trou.webp", "h-carp.webp": "r-carp.webp", "h-jns.webp": "r-jns.webp", "h-trk.webp": "r-trk.webp"};
+function hookFit(wrap, im, file) {
+  const hx = HOOKX[file]; if (!hx) return;
+  const NS = "http://www.w3.org/2000/svg";
+  const go = function () {
+    const W = im.naturalWidth, H = im.naturalHeight; if (!W || !H) return;
+    let sv = wrap.querySelector(".hkw");
+    if (!sv) {
+      sv = document.createElementNS(NS, "svg");
+      sv.setAttribute("class", "hkw"); sv.setAttribute("aria-hidden", "true"); sv.setAttribute("preserveAspectRatio", "xMidYMin meet");
+      const d = "M" + hx[1] + " " + (hx[0] + 4) + " V14";
+      sv.innerHTML = '<path d="' + d + '" fill="none" stroke="#2b2b30" stroke-width="5.4"/><path d="' + d + '" fill="none" stroke="#b9b9c1" stroke-width="1.9"/>';
+      wrap.appendChild(sv);
+    }
+    sv.setAttribute("viewBox", "0 0 " + W + " " + H);
+    const s = Math.min(im.clientWidth / W, im.clientHeight / H);
+    if (s > 0) { im.style.setProperty("--cut", (hx[0] * s).toFixed(1) + "px"); wrap.classList.add("hkc"); }
+  };
+  HOOKFIT.push(go);
+  if (im.complete && im.naturalWidth) go(); else im.addEventListener("load", go);
+}
+let hookT = 0;
+window.addEventListener("resize", function () {
+  cancelAnimationFrame(hookT);
+  hookT = requestAnimationFrame(function () { HOOKFIT.forEach(function (f) { f(); }); });
+});
 function hangerSVG(p) {
   if (p.type === "hoodie") {
     return '<svg class="garment top" viewBox="0 0 200 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + HOOK + '</svg>';
@@ -214,13 +246,14 @@ function garmentNode(p, opts) {
         Array.prototype.forEach.call(wrap.querySelectorAll(".garment.top, .garment.clip"), function (s) { s.style.transform = "scaleX(" + k + ")"; });
       };
     }
-    im.src = p.img;
+    im.src = (opts.rack && RACKIMG[p.img]) || p.img;
     if (!im.complete) {   // soft glow until the photo arrives (see .vx-ld in style.css)
       im.classList.add("vx-ld");
       const clr = function () { im.classList.remove("vx-ld"); };
       im.addEventListener("load", clr); im.addEventListener("error", clr);
     }
     wrap.appendChild(im);
+    if (opts.rack && hung) hookFit(wrap, im, p.img);
     if (opts.rack && p.type === "pants" && !rh && !hung) {
       wrap.insertAdjacentHTML("beforeend", '<svg class="garment clip" viewBox="0 0 200 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g fill="#9a6a3a" stroke="#6b4522" stroke-width="1"><rect x="44" y="35" width="12" height="17" rx="3"/><rect x="144" y="35" width="12" height="17" rx="3"/></g></svg>');
     }

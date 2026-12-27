@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VÆRIX | Streetwear</title>
-<meta name="theme-color" content="#050505">
+<meta name="theme-color" content="#ffffff">
 <meta name="description" content="VÆRIX streetwear: hoodies, jackets, t-shirts and pants. Try them on the mannequin. Shipping across Egypt, cash on delivery.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="style.css?v=154">
+<link rel="stylesheet" href="style.css?v=155">
 <style>
 body.uzhome { background: #050505; overflow: hidden; }
 .uz { position: relative; height: calc(100vh - var(--nh, 0px)); }
@@ -47,8 +47,16 @@ body.uzhome { background: #050505; overflow: hidden; }
 .uz-hint { position: absolute; left: 0; right: 0; bottom: 4vh; text-align: center; font-size: 12px; letter-spacing: .22em; font-weight: 700; color: var(--gold); z-index: 6; pointer-events: none; }
 .uz-hint i { display: block; width: 2px; height: 30px; background: #fff; margin: 10px auto 0; animation: uzd 1.4s ease-in-out infinite; transform-origin: top; }
 @keyframes uzd { 0%,100% { transform: scaleY(.3); opacity: .4; } 50% { transform: scaleY(1); opacity: 1; } }
-</style>
-</head>
+</style><style id="light-twin">html.light body.uzhome { background: #ececec; }
+html.light .uz-st { background: #ffffff; }
+html.light .uz-scene { background: radial-gradient(ellipse 44% 58% at 50% 56%, rgba(var(--g1r),.55), rgba(var(--gr),.16) 55%, transparent 80%), #ffffff; }
+html.light .uz-slit { background: linear-gradient(90deg, var(--g2), var(--g1) 50%, var(--g2)); }
+html.light .uz-tag { color: var(--g1); }
+html.light #uzShop { border: 0; background: #ffffff; }
+html.light .uz-word span { background: linear-gradient(180deg, var(--g1) 0%, var(--gold) 55%, var(--g2) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+html.light .uz-skip { color: var(--gold); border: 1px solid rgba(0,0,0,0.2); }
+html.light .uz-hint { color: var(--gold); }
+html.light .uz-hint i { background: #fff; }</style></head>
 <body class="shop uzhome">
 <section class="uz" id="uz">
   <div class="uz-st" id="st">
@@ -60,10 +68,10 @@ body.uzhome { background: #050505; overflow: hidden; }
     <a class="uz-skip" href="shop.html?c=all">Skip</a>
   </div>
 </section>
-<script src="loading.js?v=154"></script>
-<script src="products.js?v=154"></script>
-<script src="garments.js?v=154"></script>
-<script src="cart.js?v=154"></script>
+<script src="loading.js?v=155"></script>
+<script src="products.js?v=155"></script>
+<script src="garments.js?v=155"></script>
+<script src="cart.js?v=155"></script>
 <script>
   const uz = document.getElementById("uz"), st = document.getElementById("st");
   const wL = document.getElementById("wL"), wR = document.getElementById("wR");
