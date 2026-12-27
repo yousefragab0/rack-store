@@ -1,20 +1,21 @@
 // Free delivery from this order amount (EGP). 0 turns it off. Keep it the same as FREE_SHIP_FROM in the Apps Script.
 const FREE_SHIP = 1500;
-// The colour of the site: gold, silver, crimson, emerald, ice or rose. Add ?look=silver to any page address to try one.
-const SITE_LOOK = "gold";
+// The colour of the site: light (white page, black text), mono (black page, white text), gold, silver, crimson, emerald, ice or rose. Add ?look=gold to any page address to try one.
+const SITE_LOOK = "light";
 (function () {
-  var L = { gold: "#d4af37", silver: "#c9ccd3", crimson: "#d63b4b", emerald: "#2fbf8a", ice: "#5fbcff", rose: "#e58fb3" };
+  var L = { light: "#111111", mono: "#ffffff", gold: "#d4af37", silver: "#c9ccd3", crimson: "#d63b4b", emerald: "#2fbf8a", ice: "#5fbcff", rose: "#e58fb3" };
   function rgb(h) { return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; }
   function mix(h, w, k) { var a = rgb(h), t = w ? 255 : 0; return "#" + a.map(function (v) { return ("0" + Math.round(v + (t - v) * k).toString(16)).slice(-2); }).join(""); }
   var look = SITE_LOOK, q = (location.search.match(/[?&]look=([a-z]+)/i) || [])[1];
   try { if (q && L[q.toLowerCase()]) sessionStorage.setItem("vx_look", q.toLowerCase()); var sv = sessionStorage.getItem("vx_look"); if (sv && L[sv]) look = sv; } catch (e) {}
   var ac = L[look] || L.gold, g1 = ac === L.gold ? "#f1d98a" : mix(ac, true, .5), g2 = ac === L.gold ? "#8a6d17" : mix(ac, false, .4);
-  var st = document.documentElement.style;
-  if (ac !== L.gold) {
+  var st = document.documentElement.style, cl = document.documentElement.classList;
+  cl.toggle("mono", look === "mono"); cl.toggle("light", look === "light");   // black and white colours live in style.css under html.mono and html.light
+  if (ac !== L.gold && look !== "mono" && look !== "light") {
     st.setProperty("--gold", ac); st.setProperty("--ac", ac); st.setProperty("--gold2", g1); st.setProperty("--gold3", g2);
     st.setProperty("--g1", g1); st.setProperty("--g2", g2); st.setProperty("--gr", rgb(ac).join(",")); st.setProperty("--g1r", rgb(g1).join(","));
   }
-  window.VX_PAL = [ac, g1, "#ffffff", mix(ac, true, .75), mix(ac, true, .25)];
+  window.VX_PAL = look === "light" ? ["#111111", "#333333", "#666666", "#999999", "#bdbdbd"] : look === "mono" ? ["#ffffff", "#d9d9d9", "#bfbfbf", "#8c8c8c", "#f2f2f2"] : [ac, g1, "#ffffff", mix(ac, true, .75), mix(ac, true, .25)];
 })();
 
 // The size charts below are examples. Replace the numbers with your real measurements (one row per line, columns split by |).

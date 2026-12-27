@@ -164,10 +164,13 @@
     const v = x - prevX; prevX = x;
     lean += (Math.max(-12, Math.min(12, v * 0.7)) - lean) * 0.18;
     track.style.transform = "translate3d(" + x.toFixed(1) + "px,0,0)";
-    const vw = viewport.clientWidth, SAG = vw < 700 ? 22 : 34;
+    const vw = viewport.clientWidth, SAG = vw < 700 ? 22 : 34, HOOKDY = vw < 700 ? 5.4 : 3.5;   // the wire of each hook ends in the rail
+    // where each garment really is on screen (items slide sideways to make room for the one that turns to face you), so the hook sits on the rail
+    const vl = viewport.getBoundingClientRect().left, rc = [];
+    for (let i = 0; i < items.length; i++) rc.push((items[i].art || (items[i].art = items[i].el.querySelector(".art") || items[i].el)).getBoundingClientRect());   // the hook is on the garment, which is not centred in its item box
     for (let i = 0; i < items.length; i++) {
-      const el = items[i].el, cx = x + el.offsetLeft + el.offsetWidth / 2, u = Math.max(0, Math.min(1, cx / vw));
-      el.style.setProperty("--dy", (SAG * 4 * u * (1 - u)).toFixed(1) + "px");
+      const el = items[i].el, cx = rc[i].left - vl + rc[i].width / 2, u = Math.max(0, Math.min(1, cx / vw));
+      el.style.setProperty("--dy", (SAG * 4 * u * (1 - u) + HOOKDY).toFixed(1) + "px");
     }
     if (vw !== lastVW) { lastVW = vw; drawRail(vw, SAG); }
     const l = lean.toFixed(2) + "deg";
